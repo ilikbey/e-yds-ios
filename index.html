@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="e-YDS">
+<meta name="theme-color" content="#0c0a1f">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-512.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>e-YDS</title>
+<style>
+html,body{margin:0;height:100%;background:#0c0a1f;color:#a69cd0;font:18px system-ui,sans-serif;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center}
+h1{font:italic 700 64px Georgia,serif;margin:0;color:#fff;text-shadow:0 0 6px #ff4fb3,0 0 18px #ff4fb3,0 0 38px #ff4fb3}
+p{margin:18px 24px 0;letter-spacing:.08em;font-size:15px}.d{animation:b 1.2s infinite}@keyframes b{50%{opacity:.3}}
+button{margin-top:22px;background:none;color:#fff;border:2px solid #2ee6ff;border-radius:14px;padding:12px 26px;font-size:18px;box-shadow:0 0 14px #2ee6ff}
+</style>
+</head>
+<body>
+<h1>e-YDS</h1><p class="d" id="msg">Loading</p>
+<script>
+/* e-YDS iPhone launcher (by TUGAR). Same job as the Android shell: get the page from the
+   group's Apps Script server, keep a copy for offline starts, and talk to the server with fetch. */
+const EXEC = 'https://script.google.com/macros/s/AKfycbzaLsI3smPzZQfZLViPbpsa8hTm0TPcl36i2mpuMlGG__1WBWSBSLGJT6WUZuDrumMU/exec';
+const KEY = 'ey-ios-page';
+
+function show(html) {
+  html = html.replace('window.EYDS_BOOT={', 'window.EYDS_BOOT={"exec":' + JSON.stringify(EXEC) + ',');
+  document.open(); document.write(html); document.close();
+}
+function offline() {
+  const m = document.getElementById('msg');
+  m.className = ''; m.textContent = 'No connection. Check your internet.';
+  const b = document.createElement('button'); b.textContent = 'Try again'; b.onclick = () => location.reload();
+  m.after(b);
+}
+(async () => {
+  let html = null;
+  try {
+    const ac = new AbortController(); const t = setTimeout(() => ac.abort(), 30000);
+    const r = await fetch(EXEC + '?raw=1', { signal: ac.signal, cache: 'no-store' });
+    clearTimeout(t);
+    if (r.ok) { html = await r.text(); if (html.indexOf('EYDS_BOOT') < 0) html = null; }
+  } catch (e) { html = null; }
+  if (html) { try { localStorage.setItem(KEY, html); } catch (e) { } }
+  else { try { html = localStorage.getItem(KEY); } catch (e) { } }
+  if (html) show(html); else offline();
+})();
+</script>
+</body>
+</html>
