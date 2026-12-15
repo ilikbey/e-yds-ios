@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="e-YDS">
+<title>e-YDS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Yellowtail&family=Audiowide&family=Barlow+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: short, friendly English; a study group's own night-shift app
+   IDEA: a neon sign shop after dark: every control is a glowing tube on a dark wall
+   PICTURE: the flashcard as a big neon frame in the member's own accent colour, cyan on the back
+   COLOUR and TYPE: midnight indigo wall, an accent neon the member picks, cyan, soft lilac, signal green for right, red for wrong; Yellowtail sign script, Audiowide for words and numbers, Barlow Condensed for text
+   LAYOUT: sign header, sub-tabs inside Study, one working panel, a four-tab bottom bar, TUGAR signature at the foot */
+:root{color-scheme:dark;--bg:#170914;--bg2:#22091c;--panel:#2a0d22;--line:#5c2149;--ink:#fff0f8;--mute:#e0a6c8;--acc:#ff4fb3;--cyan:#59c9ff;--lil:#ffb0dc;--glow:#5a1748;--sun:#ffe46b;--green:#3dff9a;--red:#ff5a6a}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;background:radial-gradient(120% 70% at 50% -10%,var(--glow) 0,transparent 60%),linear-gradient(var(--bg),var(--bg2));background-attachment:fixed;color:var(--ink);font:500 18px/1.45 "Barlow Condensed",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.wrap{max-width:900px;margin:0 auto;padding:clamp(16px,4vw,36px) max(4vw,14px) 120px}
+.glow{--c:var(--acc);border:2px solid var(--c);border-radius:18px;box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 40%,transparent) inset,0 0 18px color-mix(in srgb,var(--c) 45%,transparent),0 0 42px color-mix(in srgb,var(--c) 18%,transparent);background:color-mix(in srgb,var(--panel) 92%,var(--c))}
+header{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:space-between;margin-bottom:16px}
+h1{font:400 clamp(44px,9vw,66px)/1 "Yellowtail",cursive;margin:0;color:#fff;text-shadow:0 0 6px var(--acc),0 0 18px var(--acc),0 0 38px var(--acc)}
+.daybox{--c:var(--cyan);padding:8px 16px;text-align:center}
+.daybox b{display:block;font:400 28px/1 "Audiowide",sans-serif;color:#fff;text-shadow:0 0 10px var(--cyan)}
+.daybox span{font-weight:600;font-size:15px;color:var(--mute)}
+.sub{display:flex;gap:8px;margin:4px 0 18px;overflow-x:auto;padding:4px 2px}
+.sub a{flex:1 0 auto;text-align:center;text-decoration:none;color:var(--ink);font:700 17px "Barlow Condensed";padding:8px 14px;border:2px solid var(--line);border-radius:999px;min-height:42px}
+.sub a[aria-current=page]{border-color:var(--acc);color:#fff;box-shadow:0 0 12px color-mix(in srgb,var(--acc) 60%,transparent);text-shadow:0 0 8px var(--acc)}
+nav a,.tabbar a{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:6px max(2vw,6px) calc(6px + env(safe-area-inset-bottom))}
+.inrun #tabbar,.inrun #studyNav{display:none!important}.tleft{font:400 22px Audiowide;color:#fff;text-shadow:0 0 10px var(--acc)}.tleft.low{color:var(--red);text-shadow:0 0 10px var(--red)}
+.tabbar a{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:var(--mute);font:600 14px "Barlow Condensed";padding:6px 0;min-height:52px;border-radius:12px}
+.tabbar svg{width:26px;height:26px}
+.tabbar a[aria-current=page]{color:#fff}.tabbar a[aria-current=page] svg{color:var(--acc);filter:drop-shadow(0 0 6px var(--acc))}
+section{display:none}section.on{display:block}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.meta{color:var(--mute);font-size:16px}
+.tag{display:inline-block;padding:3px 12px;border:1.5px solid var(--sun);border-radius:999px;color:var(--sun);font-weight:600;font-size:16px}
+.card{--c:var(--acc);margin-top:16px;min-height:400px;padding:72px 26px 72px;text-align:center;cursor:pointer;position:relative;display:flex;flex-direction:column}
+.card.back{--c:var(--cyan)}
+.card .cnt{position:absolute;right:18px;top:24px;font:400 16px "Audiowide";color:var(--mute)}
+.word{font:400 clamp(42px,10vw,72px)/1.1 "Audiowide",sans-serif;margin:0;overflow-wrap:anywhere;color:#fff;text-shadow:0 0 12px color-mix(in srgb,var(--acc) 80%,transparent)}
+.sent{margin:18px auto 0;max-width:34em;font-size:20px;line-height:1.4;color:#d8cff5;font-style:italic}.sent mark{background:none;color:var(--acc);font-style:normal;font-weight:700}
+.wsmall{font:400 clamp(28px,6vw,40px)/1.1 "Audiowide";color:var(--cyan);text-shadow:0 0 10px color-mix(in srgb,var(--cyan) 60%,transparent);overflow-wrap:anywhere}
+.syn{margin-top:10px;font-size:20px;color:var(--mute)}.wnote{margin-top:10px;font-size:15px;color:var(--mute);font-style:italic}.fbrow{display:flex;justify-content:center;margin-top:10px}.fbbtn{min-height:34px;padding:4px 14px;font-size:14px;box-shadow:none;--c:var(--line)}#fbBox textarea{width:100%;min-height:80px;margin:8px 0;font:inherit;padding:8px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;box-sizing:border-box}
+.trm{font:700 clamp(40px,9vw,62px)/1.1 "Barlow Condensed";margin:22px 0 0;color:#fff;text-shadow:0 0 12px color-mix(in srgb,var(--cyan) 70%,transparent)}
+.hint{position:absolute;left:0;right:0;bottom:26px;text-align:center;font-size:16px;color:var(--mute)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+button,.btn{--c:var(--cyan);font:700 19px "Barlow Condensed";min-height:48px;border:2px solid var(--c);border-radius:14px;cursor:pointer;padding:0 18px;color:#fff;background:color-mix(in srgb,var(--c) 12%,transparent);box-shadow:0 0 12px color-mix(in srgb,var(--c) 35%,transparent);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:hover,.btn:hover{background:color-mix(in srgb,var(--c) 22%,transparent)}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.45;cursor:default}
+.b-go{--c:var(--acc)}.b-ok{--c:var(--green)}.b-sun{--c:var(--sun)}.b-dim{--c:var(--mute)}.b-red{--c:var(--red)}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.panel{--c:var(--cyan);padding:22px;margin-top:16px;position:relative}
+h2{font:400 24px "Audiowide";margin:0 0 6px;color:#fff;text-shadow:0 0 10px color-mix(in srgb,var(--cyan) 70%,transparent)}
+h3{font:700 22px "Barlow Condensed";margin:22px 0 8px;color:#fff}
+.q{font:400 clamp(24px,5vw,34px)/1.2 "Audiowide";margin:8px 0 6px;overflow-wrap:anywhere;color:#fff}
+.qs{font-size:21px;margin:8px 0;color:#fff}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opts button{--c:color-mix(in srgb,var(--acc) 35%,var(--line));justify-content:flex-start;text-align:left;font-weight:600;padding:8px 14px;line-height:1.25;box-shadow:none;background:rgba(255,255,255,.03)}
+.opts button.right{--c:var(--green);background:color-mix(in srgb,var(--green) 22%,transparent);box-shadow:0 0 16px color-mix(in srgb,var(--green) 55%,transparent);opacity:1}
+.opts button.wrong{--c:var(--red);background:color-mix(in srgb,var(--red) 22%,transparent);box-shadow:0 0 16px color-mix(in srgb,var(--red) 55%,transparent);opacity:1}
+.after{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;min-height:46px}
+.bar{height:10px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden;margin:12px 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--cyan));width:0}
+.big{font:400 clamp(48px,10vw,72px)/1 "Audiowide";color:#fff;text-shadow:0 0 10px var(--acc),0 0 26px var(--acc)}
+.bal{font:400 clamp(34px,7vw,50px)/1 "Audiowide"}
+table{width:100%;border-collapse:collapse;font-size:17px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:15px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap}
+.lb{position:relative;margin:14px 0 6px}.lb-row{position:absolute;left:0;right:0;height:58px;display:flex;align-items:center;gap:12px;padding:0 14px;border:1.5px solid var(--line);border-radius:16px;background:var(--panel);transition:transform .55s cubic-bezier(.3,1.3,.5,1),box-shadow .4s,border-color .4s;box-sizing:border-box}.lb-rank{font:400 22px Audiowide;width:42px;color:var(--mute)}.lb-name{flex:1;font-weight:700;font-size:19px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lb-pts{font:400 22px Audiowide;color:var(--sun);text-shadow:0 0 8px color-mix(in srgb,var(--sun) 60%,transparent)}.lb-row.p1{border-color:var(--sun);box-shadow:0 0 18px color-mix(in srgb,var(--sun) 55%,transparent)}.lb-row.p1 .lb-rank{color:var(--sun)}.lb-row.p2 .lb-rank{color:#dfe6ff}.lb-row.p3 .lb-rank{color:#ff9f5a}.lb-row.up{animation:lbUp .7s ease}@keyframes lbUp{40%{box-shadow:0 0 26px var(--acc);border-color:var(--acc)}}.lb-crown{position:absolute;left:30px;top:-14px;font-size:22px;opacity:0;transform:scale(.3) rotate(-20deg);transition:all .5s cubic-bezier(.2,1.6,.4,1)}.lb-row.p1.done .lb-crown{opacity:1;transform:scale(1) rotate(-12deg)}
+.pill{display:inline-block;min-width:54px;text-align:center;padding:1px 8px;border:1.5px solid currentColor;border-radius:999px;font-weight:700}
+input,select{font:500 18px "Barlow Condensed";min-height:46px;border:2px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);padding:0 12px;width:100%}
+input:focus,select:focus{border-color:var(--acc)}
+label.f{display:grid;gap:4px;margin-top:12px;font-weight:600}
+.wrong-list{margin-top:14px;font-size:17px;padding-left:20px}
+.wrong-list li{margin-bottom:6px}
+.dlist{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:4px}.dlist li{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line)}
+.note{font-size:15px;color:var(--mute);margin-top:12px}
+.why{flex-basis:100%;font-size:17px;line-height:1.45;border-left:3px solid var(--red);padding:4px 0 4px 12px;margin-bottom:6px}.why p{margin:4px 0}
+.ok{color:var(--green)}.no{color:var(--red)}.wq{color:#fff;font-size:19px}.wtr{color:var(--mute);font-size:16px}
+.wopts{list-style:none;padding:0;margin:6px 0;display:grid;gap:2px;font-size:16px}.wopts li.ok b{color:var(--green)}.wopts li.no b{color:var(--red);text-decoration:line-through}
+.dk summary{display:flex;justify-content:space-between;gap:10px;cursor:pointer;list-style:none;width:100%}.dk summary::-webkit-details-marker{display:none}.dk details{width:100%}.dk .why{margin-top:8px}
+.mk{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:12px}.mk li{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:rgba(255,255,255,.03)}
+.grow{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:6px}
+.trow{display:block}.tl{display:flex;align-items:center;gap:8px;margin-top:8px;min-height:44px}.tlab{color:var(--c);font-size:18px;white-space:nowrap}.tmid{font-size:15px;color:var(--mute);white-space:nowrap}.arr{flex:1;min-width:24px;height:2px;background:var(--c);position:relative;opacity:.9}.arr::after{content:'';position:absolute;right:-1px;top:-5px;border:6px solid transparent;border-left:9px solid var(--c);border-right:0}.tl button{min-height:42px;padding:6px 16px;flex:none}
+.note a,.cn a{color:var(--cyan)}
+.err{color:var(--red);font-weight:600;min-height:1.4em;margin-top:8px}
+.ic{--c:var(--lil);width:46px;height:46px;min-height:0;padding:0;border-radius:50%;box-shadow:0 0 8px color-mix(in srgb,var(--c) 30%,transparent)}.ic svg{width:22px;height:22px}
+.ic.on{--c:var(--sun)}.ic.on svg{fill:currentColor}
+.cami{position:absolute;right:18px;bottom:14px;z-index:2}
+.bmk{position:absolute;left:18px;bottom:14px;z-index:2}
+.say{position:absolute;left:18px;top:14px;height:46px;min-height:0;padding:0 14px;font-size:17px;--c:var(--cyan)}
+.av{display:block;border-radius:16px;overflow:hidden;aspect-ratio:1}
+.avgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:12px;margin-top:10px}
+.avgrid button{padding:0;border-radius:18px;min-height:0;--c:transparent;box-shadow:none;background:none;border-width:3px}
+.avgrid button[aria-pressed=true]{--c:var(--acc);box-shadow:0 0 14px var(--acc)}
+.prof{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.prof .av{width:110px;box-shadow:0 0 20px color-mix(in srgb,var(--acc) 50%,transparent)}
+.msheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px 18px;margin:14px 0}.ms-row{display:flex;align-items:center;gap:6px}.ms-row b{width:28px;text-align:right;font-variant-numeric:tabular-nums}.ms-row button{min-height:36px;min-width:36px;padding:0;border-radius:50%;box-shadow:none;--c:color-mix(in srgb,var(--acc) 35%,var(--line));font-weight:700}.ms-row button[aria-pressed=true]{--c:var(--acc);background:color-mix(in srgb,var(--acc) 45%,transparent);box-shadow:0 0 10px color-mix(in srgb,var(--acc) 60%,transparent)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-top:16px}
+.stat{border:1.5px solid var(--line);border-radius:14px;padding:10px 12px}.stat b{display:block;font:400 26px "Audiowide";color:#fff}
+.swatches{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.swatches button{width:54px;height:54px;border-radius:50%;padding:0;--c:var(--s);background:linear-gradient(135deg,var(--s) 55%,var(--s2) 55%);box-shadow:0 0 12px var(--s)}
+.swatches button[aria-pressed=true]{outline:3px solid #fff;outline-offset:3px}
+.lib li{align-items:center}.lib .row{margin-left:auto}
+.lib .wl{flex-basis:100%;font-size:16px;color:var(--mute);columns:2 14em;margin-top:6px}
+.auth{max-width:440px;margin:6vh auto 0}
+.sig{text-align:center;margin-top:42px;font:600 15px "Barlow Condensed";color:var(--mute)}
+.wrap:has(#app.hidden) .daybox{visibility:hidden}
+.sig .ver{display:block;margin-top:8px;font-size:12px;letter-spacing:.08em;opacity:.55}
+.sig .logo{display:block;margin:6px auto 0;width:130px;height:auto;filter:invert(1) drop-shadow(0 0 6px rgba(255,255,255,.35))}
+.ver{display:block;margin-top:6px;font-size:13px}
+.netbar{margin:-6px 0 14px;padding:8px 12px;border:1px solid var(--sun);border-radius:12px;color:var(--sun);font-size:16px}.auth .tabs{display:flex;gap:8px;margin:4px 0 6px}.auth .tabs button{flex:1;min-height:42px}.auth .tabs button[aria-pressed=true]{border-color:var(--acc);color:#fff;box-shadow:0 0 12px color-mix(in srgb,var(--acc) 60%,transparent)}.pin{letter-spacing:.5em;font:400 26px Audiowide,sans-serif;text-align:center}.hidden{display:none!important}
+@media(max-width:600px){.card{padding:70px 16px 72px;min-height:380px}table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){button:active{transform:none}}
+body{padding-top:env(safe-area-inset-top)}.pos{font-size:.42em;font-weight:400;font-style:normal;opacity:.7;letter-spacing:0;white-space:nowrap;vertical-align:middle}</style><meta name="robots" content="noindex"><script>window.EYDS_BOOT={"exec":"https://script.google.com/macros/s/AKfycbzaLsI3smPzZQfZLViPbpsa8hTm0TPcl36i2mpuMlGG__1WBWSBSLGJT6WUZuDrumMU/exec"};</script><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<div class="wrap">
+<header>
+  <div><h1>e-YDS</h1></div>
+  <div class="daybox glow"><b id="dayNo">–</b><span id="dayDate">loading</span></div>
+</header>
+
+<p class="netbar hidden" id="net"></p>
+<section id="auth"><div class="panel glow auth" id="authBox"><p>Loading…</p></div></section>
+
+<div id="app" class="hidden">
+<nav class="sub" id="studyNav">
+  <a href="#cards">Cards</a><a href="#test">Daily test</a><a href="#review">Review</a><a href="#weekend">Weekend</a><a href="#mock">Mock</a>
+</nav>
+<div class="panel glow hidden" id="mailNag" style="--c:var(--sun);margin-bottom:14px"><b style="color:var(--sun)">📧 Stay in touch</b><p class="meta" style="margin:6px 0 8px">Please add your e-mail so we can reach you (for example a reminder if you miss a few days). Only the group admin sees it.</p><div class="row"><input id="nagMail" type="email" maxlength="80" placeholder="name@gmail.com" style="flex:1;min-width:180px"><button class="b-sun" id="nagSave" type="button" style="min-height:42px">Save</button></div><span class="meta" id="nagOk"></span></div>
+
+<section id="cards">
+  <div class="row"><label for="daySel" class="meta">Day</label><select id="daySel" style="width:auto"></select><span class="tag" id="gram"></span></div>
+  <div class="card glow" id="card" tabindex="0" role="button" aria-label="Flip card">
+    <span class="cnt" id="cnt"></span>
+    <button class="say hidden" id="say" type="button" aria-label="Say the word">🔊 Listen</button>
+    <div id="front" style="display:flex;flex-direction:column;flex:1;justify-content:center"><div class="word" id="fw"></div><div class="sent" id="fs"></div></div>
+    <div id="backside" class="hidden" style="display:flex;flex-direction:column;flex:1;justify-content:center">
+      <div class="wsmall" id="bw"></div><div class="syn" id="bf"></div><div class="trm" id="bt"></div><div class="wnote hidden" id="bs"></div><div class="wnote hidden" id="bn"></div>
+    </div>
+    <div class="hint" id="hint">Tap to flip · Space · S to listen</div>
+    <button class="ic bmk" id="bmkCard" type="button" aria-label="Bookmark this card" aria-pressed="false" title="Save to profile"></button>
+    <button class="ic cami hidden" id="shotCard" type="button" aria-label="Save card as photo" title="Save as photo"></button>
+  </div>
+  <div class="acts"><button class="b-dim" id="prev">← Previous</button><button class="b-ok" id="next">Next →</button></div>
+  <div class="fbrow"><button class="b-dim fbbtn" id="fbOpen" type="button">⚑ Report a mistake</button></div>
+  <div class="panel hidden" id="fbBox"><b id="fbTitle"></b><textarea id="fbTxt" placeholder="What is wrong? e.g. the first meaning should be…"></textarea><div class="row"><button class="b-ok" id="fbSend" type="button">Send</button><button class="b-dim" id="fbCancel" type="button">Cancel</button></div></div>
+  <p class="note cn" id="cardNote"></p>
+</section>
+
+<section id="test"><div class="panel glow" id="testBox"></div></section>
+<section id="review"><div class="panel glow" id="deckBox" style="--c:var(--acc)"></div></section>
+<section id="weekend"><div class="panel glow" id="examBox" style="--c:var(--sun)"></div></section>
+<section id="mock"><div class="panel glow" id="mockBox" style="--c:var(--acc)"></div></section>
+
+<section id="group">
+  <div class="panel glow">
+    <h2>Trophy table 🏆</h2>
+    <div class="lb" id="lb"></div>
+    <p class="meta" style="font-size:16px;line-height:1.5">Each correct answer in a daily test = 5 🏆. Score 80% or more = +25 bonus. Daily grammar test: 2 🏆 per correct answer. Weekend exam and mock: 5 🏆 for every 2 correct answers. Late tests get half.</p>
+    <h2 style="margin-top:22px">Group results</h2>
+    <table class="stack"><thead><tr><th>Name</th><th class="n">Daily tests</th><th class="n">Daily avg</th><th class="n">Weekend avg</th><th class="n">Mock avg</th><th class="n">Last test</th><th class="n">Balance</th></tr></thead><tbody id="gBody"><tr><td colspan="7">Loading…</td></tr></tbody></table>
+    <h3>Day by day</h3>
+    <div style="overflow-x:auto"><table id="gGrid"></table></div>
+    <p class="note" id="gNote">The first attempt is the score that counts; retakes are practice. A daily test not taken by 23:00 counts as 0 (from Day 8), and the weekend exam closes Sunday 23:00 but can be made up on Monday until 23:00 (marked late); after that it counts as 0. The Sunday mock exam (a real past ÖSYM YDS, 80 questions) can be made up on Monday until 23:00; after that it counts as 0. Scoring 80% or more on today's test unlocks tomorrow's cards early (early ⭐).</p>
+  </div>
+</section>
+
+<section id="library">
+  <div class="panel glow">
+    <h2>Library</h2>
+    <p class="meta">A new day appears here each morning: its PDF and its 25 words.</p>
+    <ul class="dlist lib" id="libList"></ul>
+    <h3>Search all words so far</h3>
+    <div class="row"><input id="q" type="search" placeholder="Search in English or Turkish"></div>
+    <table class="stack" style="margin-top:12px"><thead><tr><th>Day</th><th>Word</th><th>Turkish</th><th>Synonyms</th></tr></thead><tbody id="wBody"></tbody></table>
+    <button class="b-dim" id="more" style="margin-top:12px;width:100%">Show more</button>
+  </div>
+</section>
+
+<section id="profile">
+  <div class="panel glow" id="profBox"></div>
+  <div class="panel glow" style="--c:var(--sun)"><h2 style="text-shadow:0 0 10px var(--sun)">Saved</h2><ul class="dlist" id="savedList"></ul></div>
+  <div class="panel glow" style="--c:var(--lil)" id="setBox"></div>
+</section>
+
+</div>
+<div class="sig"><span>by</span><img src="" data-asset="logo.png" alt="TUGAR" class="logo"><span class="ver">v2.4</span></div>
+</div>
+
+<nav class="tabbar hidden" id="tabbar">
+  <a href="#cards" data-t="study"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="14" height="16" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v14"/></svg>Study</a>
+  <a href="#group" data-t="group"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M17 14.2c2.4.2 4 1.8 4.6 4.6"/></svg>Group</a>
+  <a href="#library" data-t="library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h4v16H4zM10 4h4v16h-4z"/><path d="m16 5 3.8-1 3 15.5-3.8 1z"/></svg>Library</a>
+  <a href="#profile" data-t="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.2 4.1-6.5 8-6.5s7 2.3 8 6.5"/></svg>Profile</a>
+</nav>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const fmt=s=>{const d=pd(s);return WD[d.getDay()]+', '+MON[d.getMonth()]+' '+d.getDate()};
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const CAM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+const BMK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>';
+const ACCENTS=[['Pink','#ff4fb3'],['Blue','#4d8bff'],['Teal','#19e3b1'],['Purple','#a96bff'],['Orange','#ff8a3d']];
+/* each neon colour brings its own wall: background, panels, lines, soft text and one matching second colour */
+const THEMES={
+ '#ff4fb3':{bg:'#170914',bg2:'#22091c',panel:'#2a0d22',line:'#5c2149',ink:'#fff0f8',mute:'#e0a6c8',cyan:'#59c9ff',lil:'#ffb0dc',glow:'#5a1748'},
+ '#4d8bff':{bg:'#060c22',bg2:'#0a1636',panel:'#0d1c44',line:'#203a7c',ink:'#eef4ff',mute:'#9fb6ea',cyan:'#2ee6ff',lil:'#a8c6ff',glow:'#16307a'},
+ '#19e3b1':{bg:'#03151a',bg2:'#052126',panel:'#06282c',line:'#11535a',ink:'#ecfffa',mute:'#8fd3c6',cyan:'#4fc3ff',lil:'#9ff3dc',glow:'#0b4c4a'},
+ '#a96bff':{bg:'#0f0a24',bg2:'#170f38',panel:'#1b1442',line:'#3a2a7c',ink:'#f4eeff',mute:'#b9a6ea',cyan:'#ff6bd6',lil:'#cdb6ff',glow:'#3a1d78'},
+ '#ff8a3d':{bg:'#180b04',bg2:'#251206',panel:'#2c1508',line:'#66331a',ink:'#fff4ec',mute:'#e8b48e',cyan:'#ffd23d',lil:'#ffc49a',glow:'#5e2a0e'}};
+const TH=()=>Object.assign({acc:settings.accent},THEMES[settings.accent]||THEMES['#ff4fb3']);
+let DAYS=[],W=new Map(),ALL=[],today=1,sel=1,pos=0,flipped=false,limit=80;
+let db=null,user=null,uid=null,results={},mine=null,names={},quizOn=false,TT=null,authed=false,snapReady=false;
+const RUN_MIN=30,FREE_TO=7,ZERO_FROM=FREE_TO+1,DEADLINE_H=23,EARLY_PCT=80,DECK_OUT=3;
+let P={},POS={},TRS={},BL={},GQ={},DL=null,curQ=null,lastRes=null,PDFS=[];
+const posTag=w=>POS[w]?' <span class="pos">('+POS[w]+')</span>':'';
+/* ---------- v2: own server (Google Apps Script) ---------- */
+const B=window.EYDS_BOOT||{};
+const asset=p=>(B.assets&&B.assets[p])||p;
+const EXEC=()=>{try{if(window.EYDSApp&&EYDSApp.execUrl)return EYDSApp.execUrl()}catch(e){}return B.exec||''};
+let TOK=null;
+const _cbs={};let _cid=0;
+window.__eydsCb=(id,ok,t)=>{const f=_cbs[id];delete _cbs[id];if(f)f(ok,t)};
+function api(fn,args){args=args||{};
+  if(window.EYDSApp&&EYDSApp.call)return new Promise((res,rej)=>{const id=++_cid;_cbs[id]=(ok,t)=>{if(!ok)return rej({err:'net'});let r;try{r=JSON.parse(t)}catch(e){return rej({err:'server'})}if(r&&r.ok)res(r);else rej(r||{err:'server'})};EYDSApp.call(id,JSON.stringify({fn,args}))});
+  if(window.google&&google.script&&google.script.run)return new Promise((res,rej)=>google.script.run.withSuccessHandler(r=>r&&r.ok?res(r):rej(r||{err:'server'})).withFailureHandler(()=>rej({err:'net'})).api(fn,args));
+  const u=EXEC();if(!u)return Promise.reject({err:'net'});
+  return fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args})}).catch(()=>{throw{err:'net'}}).then(r=>r.text()).then(t=>{let r;try{r=JSON.parse(t)}catch(e){throw{err:'server'}}if(r&&r.ok)return r;throw r||{err:'server'}})}
+function netOk(on){const n=$('net');if(!n)return;n.textContent=on?'':'No connection. Your progress is kept on this phone and will sync when you are back online.';n.classList.toggle('hidden',!!on)}
+const b64ToBlob=(b64,mime)=>{const x=atob(b64),u=new Uint8Array(x.length);for(let i=0;i<x.length;i++)u[i]=x.charCodeAt(i);return new Blob([u],{type:mime})};
+const blobToB64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(b)});
+DL={async save({filename,data}){
+  if(window.EYDSApp&&EYDSApp.save){const b64=await blobToB64(data);if(!EYDSApp.save(filename,data.type||'application/octet-stream',b64))throw{code:'fail'};return}
+  if((/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))&&navigator.canShare){const f=new File([data],filename,{type:data.type||'application/octet-stream'});if(navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e&&e.name==='AbortError')return}}}
+  const u=URL.createObjectURL(data);const a=document.createElement('a');a.href=u;a.download=filename;a.rel='noopener';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}};
+async function getPdf(name,b){const t=b.textContent;b.textContent='Downloading…';b.disabled=true;
+  try{const r=await api('file',{tok:TOK,name});await DL.save({filename:name,data:b64ToBlob(r.b64,'application/pdf')});b.textContent=t}
+  catch(e){b.textContent=e&&e.err==='net'?'No connection':'Not available';setTimeout(()=>{b.textContent=t},4000)}b.disabled=false}
+let pq=Promise.resolve();
+function lostAuth(){TOK=null;ls.set('ey2-tok',null);if(authed)logout(true)}
+let gAt=0;
+async function loadGroup(force){if(!TOK)return;if(!force&&Date.now()-gAt<15000)return;gAt=Date.now();
+  try{const r=await api('group',{tok:TOK});results=r.results||{};if(mine&&uid)results[uid]=Object.assign({},results[uid],mine);netOk(true)}catch(e){if(e&&e.err==='auth')lostAuth();else netOk(false)}}
+const joinedBefore=(m,ds)=>{const j=m&&m.profile&&m.profile.since;if(!j)return true;const x=new Date(j);return pd(ds)>new Date(x.getFullYear(),x.getMonth(),x.getDate())};
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let settings=Object.assign({accent:'#ff4fb3',voice:'device',rate:.9},ls.get('ey60-set',{}));
+const deckOf=m=>(m&&m.deck)||{};
+const deckWords=()=>Object.keys(deckOf(mine)).filter(w=>W.has(w));
+const deckKeys=()=>Object.keys(deckOf(mine)).filter(w=>W.has(w)||/^g\d+:\d+$/.test(w));
+const debt=m=>Object.values(deckOf(m)).reduce((a,x)=>a+(x.n||0),0);
+const prof=()=>(mine&&mine.profile)||null;
+const nameOf=i=>{const p=results[i]&&results[i].profile;return(p&&(p.nick||p.user))||names[i]||'Someone'};
+function applyDeck(right,wrong){if(!mine)mine={daily:{},weekend:{}};const d=Object.assign({},mine.deck);
+  const h=Object.assign({},mine.hist);if(!mine.hist)Object.keys(d).forEach(k=>{h[k]=h[k]||(d[k].n||1)});wrong.forEach(w=>{h[w]=(h[w]||0)+1});mine.hist=h;
+  wrong.forEach(w=>{const x=d[w]||{n:0,c:0};d[w]={n:(x.n||0)+1,c:0}});
+  right.forEach(w=>{const x=d[w];if(!x)return;const c=(x.c||0)+1;if(c>=DECK_OUT)delete d[w];else d[w]={n:Math.max(0,(x.n||0)-1),c}});
+  mine.deck=d}
+function push(){if(!TOK||!mine)return Promise.resolve();if(uid)results[uid]=mine;ls.set('ey2-mine',mine);ls.set('ey2-dirty',true);
+  const p=pq.then(()=>api('save',{tok:TOK,doc:JSON.parse(JSON.stringify(mine))})).then(r=>{ls.set('ey2-dirty',false);netOk(true);return r},e=>{if(e&&e.err==='auth')lostAuth();else netOk(false);throw e});pq=p.catch(()=>{});return p}
+function saveMine(){ls.set('ey2-mine',mine);push().catch(()=>{})}
+function wkSats(){const o=[];DAYS.forEach(d=>{if(pd(d.date).getDay()===6)o.push(d.date)});return o}
+const wkLate=k=>{const x=pd(k);x.setDate(x.getDate()+1);x.setHours(DEADLINE_H,0,0,0);return x};
+const wkEnd=k=>{const x=pd(k);x.setDate(x.getDate()+2);x.setHours(DEADLINE_H,0,0,0);return x};
+function earned(m){const t=Math.min(today,57);const r=m&&m.daily&&m.daily[t];return !!(r&&!r.miss&&r.t&&100*r.s/r.t>=EARLY_PCT&&t<57)}
+const openTo=()=>{const t=Math.min(today,57);return earned(mine)?t+1:t};
+function fillDaySel(){const o=openTo();const dn=deckWords().length;if(sel===0&&!dn)sel=Math.min(today,57);$('daySel').innerHTML=(dn?`<option value="0" ${sel===0?'selected':''}>Review deck (${dn})</option>`:'')+DAYS.filter(d=>d.w.length&&d.d<=o).map(d=>`<option value="${d.d}" ${d.d===sel?'selected':''}>Day ${d.d} · ${fmt(d.date)}${d.d>today?' (early)':''}</option>`).join('')}
+let seen=ls.get('ey60-seen',{}),seenT=null;
+const deadline=d=>{const x=pd(DAYS[d-1].date);x.setHours(DEADLINE_H,0,0,0);return x};
+const passed=d=>d>FREE_TO&&Date.now()>=deadline(d).getTime();
+const seenN=d=>(seen[d]||[]).length;
+function mergeSeen(){if(!mine)return false;const su=ls.get('ey60-seen-uid',null);if(su&&uid&&su!==uid)seen={};if(uid)ls.set('ey60-seen-uid',uid);const s0=mine.seen||{};let ch=false;const o={};
+  new Set([...Object.keys(seen),...Object.keys(s0)]).forEach(d=>{const a=[...new Set([...(seen[d]||[]),...(s0[d]||[])])];o[d]=a;if(a.length!==(s0[d]||[]).length)ch=true});
+  seen=o;mine.seen=JSON.parse(JSON.stringify(o));ls.set('ey60-seen',seen);return ch}
+function markSeen(d,w){const a=seen[d]||(seen[d]=[]);if(a.includes(w))return;a.push(w);ls.set('ey60-seen',seen);
+  if(!mine)return;mine.seen=Object.assign({},mine.seen,{[d]:a.slice()});ls.set('ey2-mine',mine);ls.set('ey2-dirty',true);clearTimeout(seenT);seenT=setTimeout(()=>push().catch(()=>{}),3000)}
+const wordsOf=d=>DAYS[d-1].w.length;
+const cardsDone=d=>seenN(d)>=wordsOf(d);
+const hasRec=d=>!!(mine&&mine.daily&&mine.daily[d]&&!(mine.daily[d].miss&&d<=FREE_TO));
+const prevOk=d=>true; // v2.2.1: each test needs only its own cards, not the test before it
+function testState(d){if(mine&&mine.run&&mine.run.d===d&&Date.now()<mine.run.end)return'run';if(hasRec(d))return mine.daily[d].miss?'miss':'done';if(d>Math.min(today,57))return'future';if(!prevOk(d))return'prev';if(!cardsDone(d))return'cards';return'ready'}
+function fillMissed(){if(quizOn)return false;let add=false;if(!mine)mine={daily:{},weekend:{}};if(mine.run&&Date.now()>=mine.run.end){finishRun();add=true}
+  for(let d=ZERO_FROM;d<=57;d++){if(!passed(d))break;if(mine.run&&mine.run.d===d)continue;if(!joinedBefore(mine,DAYS[d-1].date))continue;if(!(mine.daily&&mine.daily[d])){mine.daily=Object.assign({},mine.daily,{[d]:{s:0,t:25,at:deadline(d).getTime(),miss:1}});add=true}}
+  for(const k of wkSats()){if(Date.now()<wkEnd(k).getTime())break;if(!joinedBefore(mine,k))continue;if(!(mine.weekend&&mine.weekend[k])){mine.weekend=Object.assign({},mine.weekend,{[k]:{s:0,t:100,at:wkEnd(k).getTime(),miss:1}});add=true}}
+  for(const m of MOCK){if(Date.now()<mockEnd(m).getTime())break;if(!joinedBefore(mine,m.date))continue;if(!(mine.mock&&mine.mock[m.n])){mine.mock=Object.assign({},mine.mock,{[m.n]:{s:0,t:80,at:mockEnd(m).getTime(),miss:1}});add=true}}
+  if(add)saveMine();return add}
+const wordDay=new Map();
+function curDay(){const t=new Date();const s=pd(DAYS[0].date);const n=Math.round((new Date(t.getFullYear(),t.getMonth(),t.getDate())-s)/864e5)+1;return Math.max(1,Math.min(60,n))}
+function applyAccent(){const t=TH(),st=document.documentElement.style;for(const k of ['acc','bg','bg2','panel','line','ink','mute','cyan','lil','glow'])st.setProperty('--'+k,t[k]);
+  let m=document.querySelector('meta[name=theme-color]');if(!m){m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m)}m.content=t.bg;
+  try{if(window.EYDSApp&&EYDSApp.setTheme)EYDSApp.setTheme(t.acc,t.bg,t.glow)}catch(e){}}
+
+/* ---------- avatars (character pictures) ---------- */
+const AV=[
+ ['','avatars/superman.jpg','Superman'],
+ ['','avatars/batman.jpg','Batman'],
+ ['','avatars/spiderman.jpg','Spider-Man'],
+ ['','avatars/ironman.jpg','Iron Man'],
+ ['','avatars/hulk.jpg','Hulk'],
+ ['','avatars/wonderwoman.jpg','Wonder Woman'],
+ ['','avatars/robin.jpg','Robin'],
+ ['','avatars/kimpossible.jpg','Kim Possible'],
+ ['','avatars/ladybug.jpg','Ladybug'],
+ ['','avatars/blossom.jpg','Blossom'],
+ ['','avatars/bubbles.jpg','Bubbles'],
+ ['','avatars/buttercup.jpg','Buttercup'],
+ ['','avatars/gadget.jpg','Inspector Gadget'],
+ ['','avatars/lara.jpg','Lara Croft'],
+ ['','avatars/jessica.jpg','Jessica Rabbit'],
+ ['','avatars/elsa.jpg','Elsa'],
+ ['','avatars/bloom.jpg','Bloom']
+];
+const avSVG=(i,sz)=>{const a=AV[(+i||0)%AV.length];return`<img class="av" src="${asset(a[1])}" width="${sz||80}" height="${sz||80}" alt="${a[2]}" loading="lazy" style="object-fit:cover">`};
+
+/* ---------- sign in (v2: username + 4-digit PIN, checked on the server) ---------- */
+let pickAv=0,authMode='in';
+const ERR={wrong:'Wrong username or PIN.',locked:'Too many wrong tries. Wait 15 minutes, or ask the group admin to reset your PIN.',taken:'That username is taken. Try another.',bad_user:'Username: 3 to 20 letters, numbers, _ or .',bad_pin:'The PIN must be 4 digits.',bad_invite:'Wrong invite code. Ask the group admin.',net:'No connection. Check your internet and try again.',not_setup:'The app is not set up yet. Tell the group admin.'};
+const errText=e=>ERR[e&&e.err]||'Something went wrong. Try again.';
+function pinInput(id,ac){return`<input id="${id}" class="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="${ac}" required>`}
+function signedIn(r){TOK=r.tok;uid=r.uid;mine=r.doc||{daily:{},weekend:{}};if(mergeSeen())setTimeout(()=>push().catch(()=>{}),500);db=true;ls.set('ey2-tok',TOK);ls.set('ey2-uid',uid);ls.set('ey2-mine',mine);ls.set('ey2-dirty',false);if(mine.profile)ls.set('ey2-user',mine.profile.user);results[uid]=mine;netOk(true);fillMissed();enter();loadGroup(true)}
+function showAuth(msg){
+  const box=$('authBox');const last=ls.get('ey2-user','');
+  const tabs=`<div class="tabs"><button type="button" class="b-dim" id="tIn" aria-pressed="${authMode==='in'}">Sign in</button><button type="button" class="b-dim" id="tNew" aria-pressed="${authMode==='new'}">New account</button></div>`;
+  if(authMode==='in'){
+    box.innerHTML=`<h2>Welcome to e-YDS</h2><p class="meta">Our 60-day study group. Sign in with your username and 4-digit PIN.</p>${tabs}${msg?`<p class="err">${esc(msg)}</p>`:''}
+    <form id="fLogin"><label class="f">Username<input id="lu" autocomplete="username" autocapitalize="none" spellcheck="false" value="${esc(last)}" required></label><label class="f">PIN${pinInput('lp','current-password')}</label><p class="err" id="lerr"></p><button class="b-go" style="width:100%" id="lgo">Sign in</button></form><p class="meta" style="margin-top:12px">Forgot your PIN? Ask the group admin to reset it.</p>`;
+    $('fLogin').addEventListener('submit',async ev=>{ev.preventDefault();const bt=$('lgo');bt.disabled=true;bt.textContent='Signing in…';$('lerr').textContent='';
+      try{signedIn(await api('login',{user:$('lu').value.trim(),pin:$('lp').value}))}catch(e){$('lerr').textContent=errText(e);bt.disabled=false;bt.textContent='Sign in'}});
+  }else{
+    box.innerHTML=`<h2>Create your account</h2><p class="meta">Pick a username your friends will see, a 4-digit PIN and an avatar. No e-mail, no other account needed.</p>${tabs}
+    <form id="fNew"><label class="f">Username<input id="nu" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" pattern="[A-Za-z0-9_.]{3,20}" title="3 to 20 letters, numbers, _ or ." required></label>
+    <label class="f">PIN (4 digits)${pinInput('np','new-password')}</label><label class="f">PIN again${pinInput('np2','new-password')}</label>`+(B.invite?`<label class="f">Invite code<input id="ninv" autocapitalize="none" required></label>`:'')+`
+    <div class="f" style="margin-top:12px;font-weight:600">Avatar</div><div class="avgrid" id="avPick"></div>
+    <p class="err" id="nerr"></p><button class="b-go" style="width:100%" id="ngo">Create account</button></form>`;
+    const drawPick=()=>{$('avPick').innerHTML=AV.map((a,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===pickAv}" aria-label="${a[2]}">${avSVG(i,76)}</button>`).join('');$('avPick').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{pickAv=+b.dataset.i;drawPick()}))};drawPick();
+    $('fNew').addEventListener('submit',async ev=>{ev.preventDefault();const pin=$('np').value;
+      if(!/^\d{4}$/.test(pin)){$('nerr').textContent=ERR.bad_pin;return}
+      if(pin!==$('np2').value){$('nerr').textContent='The PINs do not match.';return}
+      const bt=$('ngo');bt.disabled=true;bt.textContent='Creating…';$('nerr').textContent='';
+      try{signedIn(await api('register',{user:$('nu').value.trim(),pin,avatar:pickAv,invite:B.invite?$('ninv').value:''}))}catch(e){$('nerr').textContent=errText(e);bt.disabled=false;bt.textContent='Create account'}});
+  }
+  $('tIn').addEventListener('click',()=>{authMode='in';showAuth()});$('tNew').addEventListener('click',()=>{authMode='new';showAuth()});
+}
+pickAv=Math.floor(Math.random()*17);
+function enter(){authed=true;$('auth').classList.remove('on');$('app').classList.remove('hidden');$('tabbar').classList.remove('hidden');fillDaySel();route()}
+function logout(ex){const expired=ex===true;const t=TOK;if(t&&!expired)api('logout',{tok:t}).catch(()=>{});TOK=null;uid=null;mine=null;results={};db=null;['ey2-tok','ey2-uid','ey2-mine'].forEach(k=>ls.set(k,null));ls.set('ey2-dirty',false);authed=false;$('app').classList.add('hidden');$('tabbar').classList.add('hidden');$('auth').classList.add('on');authMode='in';showAuth(expired?'Please sign in again.':'')}
+
+/* ---------- voice ---------- */
+const TTS=!!(window.speechSynthesis&&window.SpeechSynthesisUtterance);
+let VOICES=[];function loadVoices(){if(!TTS)return;VOICES=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang))}
+if(TTS){loadVoices();speechSynthesis.addEventListener?.('voiceschanged',()=>{loadVoices();if($('profile').classList.contains('on'))renderSettings()})}
+const CLAUDE_V=['buttery','airy','glassy','rounded'];
+const AUD=new Map();let curAud=null;
+async function recUrl(w){w=String(w).trim().toLowerCase();if(!/^[a-z][a-z'-]*$/.test(w))return null;if(AUD.has(w))return AUD.get(w);
+  let u=null;try{const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),3500);const r=await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(w),{signal:ac.signal});clearTimeout(tm);
+    if(r.ok){const j=await r.json();const a=[].concat(...j.map(e=>(e.phonetics||[]).map(p=>p.audio).filter(Boolean)));u=a.find(x=>/-us\.mp3$/.test(x))||a.find(x=>/-uk\.mp3$/.test(x))||a[0]||null}}catch(e){}
+  AUD.set(w,u);return u}
+const nativeTTS=()=>!!(window.EYDSApp&&EYDSApp.speak);
+function speakTTS(t,r){if(settings.voice.startsWith('claude:')&&TT){TT.speak(t,{voice:settings.voice.slice(7),rate:Math.max(.7,Math.min(1.5,r)),language:'en'}).catch(()=>{});return true}
+  if(settings.voice!=='rec'&&settings.voice.startsWith('dev:')&&TTS)return false;
+  if(nativeTTS()){try{if(EYDSApp.speak(String(t),r))return true}catch(e){}}return false}
+async function speak(t){const r=+settings.rate||.9;try{if(curAud){curAud.pause();curAud=null}}catch(e){}
+  if(settings.voice!=='phone'&&!/\s/.test(String(t).trim())){const u=await recUrl(t);if(u){try{const a=new Audio(u);a.playbackRate=Math.max(.7,Math.min(1.3,r/.9));curAud=a;await a.play();return}catch(e){}}}
+  if(speakTTS(t,r))return;speakOld(t)}
+function speakOld(t){const r=+settings.rate||.9;
+  if(settings.voice.startsWith('claude:')&&TT){TT.speak(t,{voice:settings.voice.slice(7),rate:Math.max(.7,Math.min(1.5,r)),language:'en'}).catch(()=>{});return}
+  if(!TTS)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';const v=VOICES.find(x=>x.name===settings.voice.slice(4))||VOICES.find(x=>/^en[-_]US/i.test(x.lang))||VOICES[0];if(v)u.voice=v;u.rate=r;speechSynthesis.speak(u)}catch(e){}}
+
+/* ---------- bookmarks ---------- */
+const savedOf=()=>(mine&&mine.saved)||[];
+const isSavedCard=w=>savedOf().some(s=>s.t==='card'&&s.w===w);
+function toggleSave(item){if(!mine)mine={daily:{},weekend:{}};const s=savedOf().slice();const k=item.t==='card'?s.findIndex(x=>x.t==='card'&&x.w===item.w):s.findIndex(x=>x.t==='q'&&x.w===item.w&&x.prompt===item.prompt);
+  if(k>=0)s.splice(k,1);else s.unshift(Object.assign({at:Date.now()},item));mine.saved=s.slice(0,200);saveMine();return k<0}
+
+/* ---------- cards ---------- */
+const junk=t=>!t||/-{2,}|─|Go on to|\(\d+\)|\d+-\d+:|^[a-z]|^\w+:\s/.test(t)||t.length<35;
+function sentTr(w){return TRS[w]||''}
+function sentOf(w){const e=W.get(w);if(e&&!junk(e[5]))return e[5];const pp=P[w];return pp?pp[0]:(e&&e[5])||''}
+function markWord(t,w){const first=w.split(' ')[0];const stem=first.length>=4?first.replace(/(e|y|ies|es|s)$/,''):first;const re=new RegExp('\\b('+stem.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'[a-z\\-]*'+(w.includes(' ')?'(?:\\s+'+w.split(' ').slice(1).join('\\s+')+')?':'')+')','i');const m=t.match(re);if(!m)return esc(t);return esc(t.slice(0,m.index))+'<mark>'+esc(m[0])+'</mark>'+esc(t.slice(m.index+m[0].length))}
+function cardWords(){return sel===0?deckWords():DAYS[sel-1].w}
+function renderCard(){
+  const ws=cardWords();
+  $('gram').textContent=sel===0?'Words you missed':'Grammar: '+DAYS[sel-1].g;
+  if(pos>=ws.length)pos=0;
+  if(!ws.length){$('card').classList.add('hidden');$('cardNote').textContent=sel===0?'Your review deck is empty.':'No new words today: '+DAYS[sel-1].g+'.';$('prev').disabled=$('next').disabled=true;return}
+  $('card').classList.remove('hidden');$('prev').disabled=$('next').disabled=false;
+  const e=W.get(ws[pos]);
+  $('cnt').textContent=(pos+1)+' / '+ws.length;
+  $('fw').innerHTML=esc(e[0])+posTag(e[0]);$('fs').innerHTML=markWord(sentOf(e[0]),e[0]);
+  $('bw').innerHTML=esc(e[0])+posTag(e[0]);$('bt').textContent=e[1];$('bf').textContent=e[2].slice(0,4).join(', ');{const ts=sentTr(e[0]);$('bs').textContent=ts||'';$('bs').classList.toggle('hidden',!ts)}$('bn').textContent=e[8]||'';$('bn').classList.toggle('hidden',!e[8]);
+  $('shotCard').classList.toggle('hidden',!DL);
+  const sv=isSavedCard(e[0]);$('bmkCard').classList.toggle('on',sv);$('bmkCard').setAttribute('aria-pressed',sv);
+  $('say').classList.remove('hidden');
+  $('front').classList.toggle('hidden',flipped);$('backside').classList.toggle('hidden',!flipped);
+  $('card').classList.toggle('back',flipped);$('hint').classList.toggle('hidden',flipped);
+  if(sel>0)markSeen(sel,ws[pos]);
+  if(sel===0){const x=deckOf(mine)[ws[pos]]||{};$('cardNote').textContent='Review deck · debt '+(x.n||0)+' · answer it right '+DECK_OUT+' times in the Review test to clear it.';return}
+  const n=seenN(sel),tot=ws.length;
+  const st=testState(sel),cl=sel<=FREE_TO?' No time limit for this day.':' Closes at 23:00 on '+fmt(DAYS[sel-1].date)+'.';
+  if(st==='ready')$('cardNote').innerHTML='You have studied all '+tot+' cards. <a href="#test" data-td="'+sel+'">Go to the Day '+sel+' test →</a>'+cl;
+  else if(st==='prev'&&n>=tot)$('cardNote').innerHTML='All '+tot+' cards studied. <a href="#test">Finish the Day '+(sel-1)+' test first →</a>';
+  else if(st==='cards')$('cardNote').innerHTML='Cards studied: <b>'+n+' / '+tot+'</b>. Go through every card to unlock the Day '+sel+' test.'+cl;
+  else if(sel>today&&st!=='done')$('cardNote').textContent='Early cards for '+fmt(DAYS[sel-1].date)+'. That day\'s test opens on its own day. '+n+' / '+tot+' studied.';
+  else $('cardNote').textContent='Day '+sel+' · '+fmt(DAYS[sel-1].date)+' · '+n+' / '+tot+' studied.';
+}
+function flip(){flipped=!flipped;renderCard()}
+function step(k){const n=cardWords().length;if(!n)return;pos=(pos+k+n)%n;flipped=false;renderCard()}
+
+/* ---------- quiz engine ---------- */
+function makeQs(list,mode){
+  return shuffle(list).map((w,i)=>{
+    const e=W.get(w);const pp=P[w];
+    // wrong options come from words already studied, same part of speech first (harder to guess)
+    const seen=ALL.filter(x=>x[0]!==w&&x[1]!==e[1]&&(wordDay.get(x[0])||99)<=Math.max(today,2));
+    const same=seen.filter(x=>POS[x[0]]&&POS[x[0]]===POS[w]);
+    let others=shuffle(same).slice(0,3);if(others.length<3)others=others.concat(shuffle(seen.filter(x=>!others.includes(x))).slice(0,3-others.length));
+    if(others.length<3)others=others.concat(shuffle(ALL.filter(x=>x[0]!==w&&x[1]!==e[1]&&!others.includes(x))).slice(0,3-others.length));
+    const bl=BL[w];
+    if(bl&&!(pp&&Math.random()<.35))return{type:'bl',w,prompt:bl[0],sub:'Choose the word that best completes the sentence.',ans:bl[1],opts:shuffle([bl[1],...bl[2].map(x=>x[0])])};
+    if(pp)return{type:'para',w,prompt:pp[0],sub:'Which sentence is closest in meaning?',ans:pp[1],opts:shuffle([pp[1],pp[2],pp[3],pp[4]])};
+    return{type:'en',w,prompt:e[0],sub:'What does it mean in Turkish?',ans:e[1],opts:shuffle([e[1],...others.map(o=>o[1])])};
+  });
+}
+function runQuiz(box,title,list,onDone,mode,pre){
+  const qs=pre||makeQs(list,mode);let i=0,score=0;const wrong=[],right=[];quizOn=true;
+  const next=()=>{i++;show()};
+  const show=()=>{
+    if(i>=qs.length){quizOn=false;curQ=null;onDone(score,qs.length,wrong,right);return}
+    const q=qs[i];curQ={q,title,n:i+1,of:qs.length,pick:null};
+    box.innerHTML=`<div class="row" style="justify-content:space-between"><b>${esc(title)}</b><span class="meta">${i+1} / ${qs.length} · right ${score}</span></div><div class="bar"><i style="width:${(100*i/qs.length).toFixed(1)}%"></i></div><p class="meta" style="margin:4px 0">${esc(q.sub)}</p><div class="${q.type!=='en'?'qs':'q'}">${esc(q.prompt)}</div><div class="opts">${q.opts.map((o,k)=>`<button data-k="${k}">${esc(o)}</button>`).join('')}</div><div class="after" id="after"></div>`;
+    box.querySelectorAll('.opts button').forEach(b=>b.addEventListener('click',()=>{
+      const o=q.opts[+b.dataset.k];const ok=o===q.ans;curQ.pick=o;
+      box.querySelectorAll('.opts button').forEach(x=>{x.disabled=true;if(q.opts[+x.dataset.k]===q.ans)x.classList.add('right')});
+      if(ok){score++;right.push(q.w);setTimeout(next,650);return}
+      b.classList.add('wrong');wrong.push(q.w);if(q.type==='g'&&mode==='g'){applyDeck([],[q.w]);saveMine()}
+      const a=box.querySelector('#after');a.innerHTML=`<div class="why">${whyHTML(wItem(q,o),1)}</div><button class="b-go" id="qNext">Next →</button>`;
+      a.querySelector('#qNext').addEventListener('click',next);a.querySelector('#qNext').focus();
+      box.insertAdjacentHTML('beforeend',`<button class="ic bmk" id="qBmk" type="button" aria-label="Save question to profile" title="Save to profile">${BMK}</button>`+(DL?`<button class="ic cami" id="qShot" type="button" aria-label="Save question as photo" title="Save as photo">${CAM}</button>`:''));
+      box.querySelector('#qBmk').style.left='auto';box.querySelector('#qBmk').style.right=DL?'74px':'18px';
+      box.querySelector('#qBmk').addEventListener('click',ev=>{const on=toggleSave({t:'q',w:q.w,title,n:curQ.n,type:q.type,sub:q.sub,prompt:q.prompt,opts:q.opts,ans:q.ans,pick:o});ev.currentTarget.classList.toggle('on',on)});
+      const s=box.querySelector('#qShot');if(s)s.addEventListener('click',()=>shotQ(curQ));
+    }));
+  };
+  show();
+}
+function resultHTML(score,total,wrong,title,deck){
+  lastRes={score,total,wrong,title:title||''};
+  const pct=Math.round(100*score/total);
+  return `<div class="big">${score}/${total}</div><p style="font-size:22px;margin:8px 0">${pct}%</p>`+(wrong.length?`<p><b>Look at these again:</b></p><ul class="wrong-list">${wrong.map(w=>{const e=keyE(w);return`<li><b>${esc(e[0])}</b>: ${esc(e[1])}</li>`}).join('')}</ul>`:'<p>All correct.</p>')+(wrong.length&&!deck?`<p class="note">${wrong.length} word${wrong.length>1?'s':''} added to your Review deck · balance −${wrong.length}.</p>`:'')+(DL?`<button class="ic cami" id="shotRes" type="button" aria-label="Save result as photo" title="Save as photo">${CAM}</button>`:'');
+}
+function bindShot(){const b=$('shotRes');if(b)b.addEventListener('click',shotRes)}
+const startBtn=(id,label,cls)=>`<button class="${cls||'b-go'}" id="${id}">${label}</button>`;
+
+/* ---------- mistakes: every wrong answer is kept with an explanation ---------- */
+const TY={en:'en',para:'pa',bl:'bl',g:'g',tr:'tr'};const NEED=DECK_OUT;
+function wItem(q,pick,title){return{ty:TY[q.type]||'en',w:q.w,p:pick,t:title||'',at:Date.now(),c:0,v:q.v||0}}
+/* review question: every round a different form of the same word / rule */
+function mkQ(it){const w=it.w,c=it.c||0;
+  if(it.ty==='g'){const v=(c+1)%3;const[d,g]=gqOf(w,v);if(!g)return null;return{type:'g',w,v,mk:{ty:it.ty,w},prompt:g[0],sub:'Same rule, new question · right '+c+'/'+NEED,ans:g[1][g[2]],opts:shuffle(g[1].slice())}}
+  const e=W.get(w);if(!e)return null;const fm=[];if(BL[w])fm.push('bl');if(P[w])fm.push('pa');fm.push('tr','en');const t=fm[(c+1)%fm.length];
+  const studied=ALL.filter(x=>x[0]!==w&&x[1]!==e[1]&&(wordDay.get(x[0])||99)<=Math.max(today,wordDay.get(w)||1));const same=shuffle(studied.filter(x=>POS[x[0]]&&POS[x[0]]===POS[w]));const oth=(same.length>=3?same:same.concat(shuffle(studied))).slice(0,3);
+  const base={w,mk:{ty:it.ty,w},sub:''};const tag=' · right '+c+'/'+NEED;
+  if(t==='bl'){const b=BL[w];const pool=shuffle(same.filter(x=>!b[2].some(y=>y[1]===x[0]))).slice(0,2).map(x=>x[0]);const ds=shuffle(b[2].map(x=>x[0])).slice(0,4-pool.length).concat(pool);return Object.assign(base,{type:'bl',prompt:b[0],sub:'Choose the word that best completes the sentence'+tag,ans:b[1],opts:shuffle([b[1],...ds])})}
+  if(t==='pa'){const x=P[w];return Object.assign(base,{type:'para',prompt:x[0],sub:'Which sentence is closest in meaning?'+tag,ans:x[1],opts:shuffle([x[1],x[2],x[3],x[4]])})}
+  if(t==='tr')return Object.assign(base,{type:'tr',prompt:e[1],sub:'Which English word has this meaning?'+tag,ans:e[0],opts:shuffle([e[0],...oth.map(o=>o[0])])});
+  return Object.assign(base,{type:'en',prompt:e[0],sub:'What does it mean in Turkish?'+tag,ans:e[1],opts:shuffle([e[1],...oth.map(o=>o[1])])})}
+const trOf=k=>{const e=W.get(k);return e?e[1]:''};
+function keyE(k){const e=W.get(k);if(e)return e;const g=gqOf(k)[1];return g?[g[0].replace('----','___'),g[1][g[2]]]:[k,'']}
+const byTr=t=>ALL.find(e=>e[1]===t);
+const hiAns=(s,a)=>esc(s).replace('----','<b class="ok">'+esc(a)+'</b>');
+function gqOf(w,v){const m=/^g(\d+):(\d+)$/.exec(w);if(!m)return[0,null];const g=(GQ[m[1]]||[])[+m[2]];if(!g)return[0,null];const x=v&&g[5]&&g[5][v-1];return[+m[1],x?[x[0],x[1],x[2],g[3],g[4]]:g]}
+function whyText(it){const p=it.p,o=[];
+  if(it.ty==='bl'){const b=BL[it.w];if(b){o.push(b[0].replace('----',b[1].toUpperCase()),b[3]);[[b[1],it.w],...b[2]].forEach(([f,k])=>o.push((f===b[1]?'✓ ':f===p?'✗ ':'· ')+f+' = '+trOf(k)))}}
+  else if(it.ty==='pa'){const x=P[it.w],e=W.get(it.w);if(x)o.push('✓ '+x[1]);if(e)o.push('Key word: '+e[0]+' = '+e[1])}
+  else if(it.ty==='g'){const g=gqOf(it.w,it.v)[1];if(g)o.push('✓ '+g[1][g[2]],g[4])}
+  else if(it.ty==='tr'){const e=W.get(it.w),x=W.get(p);if(e)o.push('✓ '+e[0]+' = '+e[1]);if(x)o.push('✗ '+x[0]+' = '+x[1])}
+  else{const e=W.get(it.w),x=byTr(p);if(e)o.push('✓ '+e[0]+' = '+e[1]);if(x)o.push('✗ '+p+' = '+x[0])}
+  return o}
+function whyHTML(it,short){const p=it.p;
+  if(it.ty==='bl'){const b=BL[it.w];if(!b)return'';const all=[[b[1],it.w],...b[2]];
+    return`<p class="wq">${hiAns(b[0],b[1])}</p><p class="wtr">${esc(b[3])}</p><ul class="wopts">${all.map(([f,k])=>`<li class="${f===b[1]?'ok':f===p?'no':''}"><b>${esc(f)}</b> = ${esc(trOf(k))}</li>`).join('')}</ul>`}
+  if(it.ty==='pa'){const x=P[it.w];if(!x)return'';const e=W.get(it.w)||[it.w,''];
+    return(short?'':`<p class="wq">${esc(x[0])}</p>`)+`<p><span class="ok">✓ ${esc(x[1])}</span></p>`+(p&&p!==x[1]?`<p><span class="no">✗ ${esc(p)}</span></p>`:'')+`<p class="wtr">Key word: <b>${esc(e[0])}</b> = ${esc(e[1])}. The right sentence keeps the same meaning with other words; the wrong ones change the meaning or add something new.</p>`}
+  if(it.ty==='tr'){const e=W.get(it.w);if(!e)return'';const o=p&&p!==e[0]?W.get(p):null;return`<p><b class="ok">${esc(e[0])}</b> = ${esc(e[1])}</p>`+(o?`<p class="wtr">You chose <b class="no">${esc(o[0])}</b> = ${esc(o[1])}</p>`:'')}
+  if(it.ty==='g'){const[d,g]=gqOf(it.w,it.v);if(!g)return'';const a=g[1][g[2]];
+    return(short?'':`<p class="wq">${esc(g[0])}</p>`)+`<p><span class="ok">✓ ${esc(a)}</span>${p&&p!==a?` &nbsp; <span class="no">✗ ${esc(p)}</span>`:''}</p><p class="wtr">${esc(g[4])}</p>`}
+  const e=W.get(it.w);if(!e)return'';const o=p&&p!==e[1]?byTr(p):null;
+  return`<p><b>${esc(e[0])}</b> = <span class="ok">${esc(e[1])}</span></p>`+(o?`<p class="wtr">You chose <span class="no">${esc(p)}</span>: that is <b>${esc(o[0])}</b>.</p>`:'')+(e[5]&&!short?`<p class="wtr">${esc(e[5])}</p>`:'')}
+/* ---------- daily grammar test (Day 8+): 15 questions, easy to hard ---------- */
+const LV=['Easy','Medium','Hard'];
+function gramQs(d){return shuffle((GQ[d]||[]).map((x,i)=>({type:'g',w:'g'+d+':'+i,prompt:x[0],sub:LV[x[3]-1]+' · choose the best option',ans:x[1][x[2]],opts:shuffle(x[1].slice())})))}
+const tline=(c,label,mid,btn)=>`<div class="tl" style="--c:var(${c})"><b class="tlab">${label}</b>${mid?`<span class="tmid">${mid}</span>`:''}${btn?`<span class="arr" aria-hidden="true"></span>${btn}`:''}</div>`;
+function gramRow(d){if(!GQ[d])return'';const r=mine&&mine.gram&&mine.gram[d];const open=d<=Math.min(today,57);
+  return tline('--green','Grammar test',r?`<b style="color:var(--green)">${r.s}/${r.t}</b>`:open?'':'🔒',open?`<button class="${r?'b-dim':'b-ok'}" data-ggo="${d}">${r?'Practice':'Start'}</button>`:'')}
+function startGram(d){const box=$('testBox');const dd=DAYS[d-1];
+  runQuiz(box,'Day '+d+' grammar',null,(s,t,wr)=>{if(!mine)mine={daily:{},weekend:{}};const first=!(mine.gram&&mine.gram[d]);if(first)mine.gram=Object.assign({},mine.gram,{[d]:{s,t,at:Date.now()}});saveMine();
+    box.innerHTML=`<h2>Day ${d} grammar</h2><p class="meta">${esc(dd.g)}</p><div class="big">${s}/${t}</div><p style="font-size:22px;margin:8px 0">${Math.round(100*s/t)}%</p><p class="note">${first?'Saved'+(TOK?' to the group':'')+'. 2 🏆 for each correct answer.':'Practice round, the first score stays.'}${s<t?' '+(t-s)+' wrong answer'+(t-s===1?' was':'s were')+' added to your <a href="#review">Review deck</a> · balance −'+(t-s)+'.':''}</p><button class="b-dim" id="gBack">Back to the list</button>`;
+    $('gBack').addEventListener('click',renderTest)},'g',gramQs(d))}
+
+/* ---------- daily test: one row per day, each unlocks in order ---------- */
+function testRow(d){const dd=DAYS[d-1],st=testState(d),r=mine&&mine.daily&&mine.daily[d];let mid='',btn='';
+  if(st==='done')mid=`<b style="color:var(--green)">Done ${r.s}/${r.t}</b>${r.late?' <span class="meta">(late)</span>':''}`;
+  else if(st==='miss')mid=`<b style="color:var(--red)">Missed 0/${r.t}</b>`;
+  else if(st==='run'){mid='In progress';btn=`<button class="b-go" data-tgo="${d}">Continue</button>`}
+  else if(st==='future')mid='🔒';
+  else if(st==='prev')mid=`🔒 Day ${d-1} first`;
+  else if(st==='cards'){mid=`🔒 cards ${seenN(d)}/${dd.w.length}`;btn=`<button class="b-go" data-tcard="${d}">Cards</button>`}
+  else btn=`<button class="b-go" data-tgo="${d}">Start</button>`;
+  return`<li class="trow"${st==='ready'?' style="background:rgba(255,255,255,.04)"':''}><div style="flex:1"><b style="font:400 20px Audiowide;color:#fff">D${d}</b> <span class="meta">${fmt(dd.date)} · ${esc(dd.g)}</span>${gramRow(d)}${tline('--acc','Daily test',mid,btn)}</div></li>`}
+function renderTest(){
+  const box=$('testBox');if(lastRun)return showRunResult(box);if(runOn())return renderRun();fillMissed();if(lastRun)return showRunResult(box);
+  const last=Math.min(Math.max(openTo(),today)+1,57);const days=[];for(let d=1;d<=last;d++)if(wordsOf(d))days.push(d);
+  box.innerHTML=`<h2>Daily tests</h2><p class="meta">Go through every card of a day to open its test. You get one try: ${RUN_MIN} minutes for 25 questions, and you can't leave the test once it starts. Closing the app does not stop the clock; when time is up, your marked answers count. Days 1 to ${FREE_TO} can be taken any time; from Day ${FREE_TO+1} a test must be started by 23:00 on its day or it counts 0.</p><ul class="dlist lib">${days.slice().reverse().map(testRow).join('')}</ul>`;
+  box.querySelectorAll('[data-tcard]').forEach(b=>b.addEventListener('click',()=>{sel=+b.dataset.tcard;pos=0;flipped=false;fillDaySel();location.hash='#cards'}));
+  box.querySelectorAll('[data-tgo]').forEach(b=>b.addEventListener('click',()=>startDay(+b.dataset.tgo)));
+  box.querySelectorAll('[data-ggo]').forEach(b=>b.addEventListener('click',()=>startGram(+b.dataset.ggo)));
+}
+const runOn=()=>!!(mine&&mine.run&&Date.now()<mine.run.end);
+let runT=null,lastRun=null;
+function startDay(day){const st=testState(day);if(st==='run')return renderRun();if(st!=='ready')return renderTest();
+  const box=$('testBox');const dd=DAYS[day-1];
+  box.innerHTML=`<h2>Day ${day} test</h2><p class="meta">${fmt(dd.date)} · ${esc(dd.g)}</p><ul><li><b>25 questions, ${RUN_MIN} minutes.</b></li><li><b>One try.</b> This test can't be taken again.</li><li>Once you start, you can't leave the test.</li><li>Closing the app does not stop the clock. When time is up, the answers you marked count.</li></ul><div class="row"><button class="b-go" id="runGo">Start now</button><button class="b-dim" id="runNo">Not now</button></div>`;
+  $('runNo').addEventListener('click',renderTest);
+  $('runGo').addEventListener('click',()=>{if(testState(day)!=='ready')return renderTest();const now=Date.now();
+    mine.run={d:day,st:now,end:now+RUN_MIN*60e3,q:makeQs(dd.w).map(q=>({w:q.w,type:q.type,prompt:q.prompt,sub:q.sub,ans:q.ans,opts:q.opts})),a:dd.w.map(()=>-1)};
+    saveMine();route()})}
+function finishRun(){const R=mine&&mine.run;if(!R)return null;clearInterval(runT);runT=null;quizOn=false;
+  let sc=0;const wr=[],rt=[];R.q.forEach((q,i)=>{if(R.a[i]>=0&&q.opts[R.a[i]]===q.ans){sc++;rt.push(q.w)}else wr.push(q.w)});
+  const t=R.q.length,old=mine.daily&&mine.daily[R.d];
+  if(!old||(old.miss&&(R.d<=FREE_TO||R.st<deadline(R.d).getTime()))){const rec={s:sc,t,at:Math.min(Date.now(),R.end),st:R.st};if(R.st>=deadline(R.d).getTime()&&R.d>FREE_TO)rec.late=1;mine.daily=Object.assign({},mine.daily,{[R.d]:rec})}
+  applyDeck([],wr);delete mine.run;lastRun={d:R.d,s:sc,t,wr,timeUp:Date.now()>=R.end};saveMine();fillDaySel();document.body.classList.remove('inrun');return lastRun}
+function showRunResult(box){const L=lastRun;lastRun=null;
+  box.innerHTML=resultHTML(L.s,L.t,L.wr,'Day '+L.d+' test')+`<p class="note">${L.timeUp?'Time is up. ':''}Your score was saved${TOK?' to the group':''}.${openTo()>Math.min(today,57)&&L.d===Math.min(today,57)?' You scored '+EARLY_PCT+'% or more: tomorrow\'s cards are open early.':''}${L.d<57&&wordsOf(L.d+1)&&testState(L.d+1)==='ready'?' The Day '+(L.d+1)+' test is open now.':L.d<57&&wordsOf(L.d+1)&&testState(L.d+1)==='cards'?' Next: flip the Day '+(L.d+1)+' cards to open its test.':''}</p><button class="b-dim" id="again">Back to the list</button>`;
+  $('again').addEventListener('click',renderTest);bindShot()}
+function renderRun(){const box=$('testBox');const R=mine&&mine.run;if(!R)return renderTest();
+  if(Date.now()>=R.end){finishRun();return showRunResult(box)}
+  quizOn=true;document.body.classList.add('inrun');
+  const i=R.a.findIndex(x=>x<0);if(i<0){finishRun();return showRunResult(box)}
+  const q=R.q[i],score=R.a.reduce((n,k,j)=>n+(k>=0&&R.q[j].opts[k]===R.q[j].ans?1:0),0);
+  const left=()=>{const ms=Math.max(0,R.end-Date.now());return String(Math.floor(ms/60e3)).padStart(2,'0')+':'+String(Math.floor(ms/1e3)%60).padStart(2,'0')};
+  box.innerHTML=`<div class="row" style="justify-content:space-between"><b>Day ${R.d} test</b><span class="tleft" id="tLeft">${left()}</span></div><div class="row" style="justify-content:space-between"><span class="meta">${i+1} / ${R.q.length} · right ${score}</span><span class="meta">one try · can't leave</span></div><div class="bar"><i style="width:${(100*i/R.q.length).toFixed(1)}%"></i></div><p class="meta" style="margin:4px 0">${esc(q.sub)}</p><div class="${q.type!=='en'?'qs':'q'}">${esc(q.prompt)}</div><div class="opts">${q.opts.map((o,k)=>`<button data-k="${k}">${esc(o)}</button>`).join('')}</div><div class="after" id="after"></div>`;
+  clearInterval(runT);runT=setInterval(()=>{const e=$('tLeft');if(!mine||!mine.run){clearInterval(runT);return}if(Date.now()>=mine.run.end){finishRun();if(location.hash.slice(1)==='test')showRunResult($('testBox'));route();return}if(e){e.textContent=left();e.classList.toggle('low',mine.run.end-Date.now()<3*60e3)}},1000);
+  curQ={q,title:'Day '+R.d+' test',n:i+1,of:R.q.length,pick:R.a[i]>=0?q.opts[R.a[i]]:null};
+  box.insertAdjacentHTML('beforeend',`<button class="ic bmk" id="qBmk" type="button" aria-label="Save question to profile" title="Save to profile">${BMK}</button>`+(DL?`<button class="ic cami" id="qShot" type="button" aria-label="Save question as photo" title="Save as photo">${CAM}</button>`:''));
+  {const bm=box.querySelector('#qBmk');bm.style.left='auto';bm.style.right=DL?'74px':'18px';
+   bm.classList.toggle('on',savedOf().some(x=>x.t==='q'&&x.w===q.w&&x.prompt===q.prompt));
+   bm.addEventListener('click',ev=>{const on=toggleSave({t:'q',w:q.w,title:curQ.title,n:curQ.n,type:q.type,sub:q.sub,prompt:q.prompt,opts:q.opts,ans:q.ans,pick:curQ.pick});ev.currentTarget.classList.toggle('on',on)});
+   const sh=box.querySelector('#qShot');if(sh)sh.addEventListener('click',()=>shotQ(curQ));}
+  box.style.paddingBottom='74px';
+  box.querySelectorAll('.opts button').forEach(b=>b.addEventListener('click',()=>{if(!mine.run||mine.run.a[i]>=0)return;const k=+b.dataset.k;
+    if(Date.now()>=mine.run.end)return renderRun();
+    mine.run.a[i]=k;curQ.pick=q.opts[k];saveMine();const ok=q.opts[k]===q.ans;
+    box.querySelectorAll('.opts button').forEach(x=>{x.disabled=true;if(q.opts[+x.dataset.k]===q.ans)x.classList.add('right')});
+    const go=()=>{if(i+1>=mine.run.q.length){finishRun();showRunResult(box);route()}else renderRun()};
+    if(ok){setTimeout(go,650);return}
+    b.classList.add('wrong');const a=box.querySelector('#after');a.innerHTML=`<div class="why">${whyHTML(wItem(q,q.opts[k]),1)}</div><button class="b-go" id="qNext">${i+1>=mine.run.q.length?'Finish':'Next →'}</button>`;a.querySelector('#qNext').addEventListener('click',go)}))}
+
+/* ---------- weekend exam ---------- */
+function weekendKey(){const t=new Date();const w=t.getDay();if(w!==6&&w!==0&&w!==1)return null;const k=ymd(new Date(t.getFullYear(),t.getMonth(),t.getDate()-(w===0?1:w===1?2:0)));if(w===1&&(!wkSats().includes(k)||Date.now()>=wkEnd(k).getTime()))return null;return k}
+function renderExam(){
+  const box=$('examBox');const key=weekendKey();
+  const learned=DAYS.slice(0,Math.min(today,57)).flatMap(d=>d.w);
+  const head=`<h2 style="text-shadow:0 0 10px var(--sun)">Weekend exam</h2>`;
+  if(!key){const t=new Date();const sat=new Date(t.getFullYear(),t.getMonth(),t.getDate()+(6-t.getDay()+7)%7);box.innerHTML=head+`<p>Open on Saturday and Sunday. Next one: <b>${fmt(ymd(sat))}</b>.</p><p class="meta">100 random questions from every word studied so far.</p>`;return}
+  fillMissed();let done=mine&&mine.weekend&&mine.weekend[key];if(done&&done.miss&&Date.now()<wkEnd(key).getTime())done=null;const n=Math.min(100,learned.length);
+  box.innerHTML=head+`<p class="meta">Weekend of ${fmt(key)} · ${n} questions from ${learned.length} words</p>`+(done&&done.miss?`<p>This weekend's exam was not taken by Monday 23:00, so it was recorded as <b>0/${done.t}</b>. You can take it for practice.</p>`:done?`<p>You took this weekend's exam: <b>${done.s}/${done.t}</b>${done.late?' <span class="meta">(late)</span>':''}.</p>`:Date.now()>=wkLate(key).getTime()?'<p>One sitting. Your first attempt goes to the group table.</p><p style="color:var(--sun)">Monday make-up: open until 23:00 today. It is marked as late.</p>':'<p>One sitting. Your first attempt goes to the group table.</p><p class="meta">Open until Sunday 23:00 (make-up on Monday until 23:00, marked late). Not taken by Monday 23:00 counts as 0.</p>')+`<div class="row">${startBtn('startExam',done?'Take it again':'Start the exam',done?'b-dim':'b-sun')}</div>`;
+  $('startExam').addEventListener('click',()=>{const closed=Date.now()>=wkEnd(key).getTime(),late=Date.now()>=wkLate(key).getTime();runQuiz(box,'Weekend exam',shuffle(learned).slice(0,n),(s,t,wr)=>{
+    applyDeck([],wr);const prev=mine&&mine.weekend&&mine.weekend[key];const first=(!prev||prev.miss)&&!closed;if(first)save('weekend',key,s,t,late);else saveMine();
+    box.innerHTML=resultHTML(s,t,wr,'Weekend exam')+`<button class="b-dim" id="again2">Back</button>`;$('again2').addEventListener('click',renderExam);bindShot();
+  })});
+}
+
+/* ---------- review deck ---------- */
+function renderDeck(){
+  const box=$('deckBox');const ks=deckKeys();const b=debt(mine);const dk=deckOf(mine);const nW=ks.filter(k=>W.has(k)).length,nG=ks.length-nW;
+  const item=k=>{const x=dk[k]||{},g=!W.has(k);const it={ty:g?'g':BL[k]?'bl':'en',w:k,p:null};const e=keyE(k);
+    return`<li><details><summary><span>${g?'📘 ':''}<b>${esc(g?e[1]:e[0])}</b> ${g?'<span class="meta">grammar</span>':esc(e[1])}</span><span class="pill" title="right answers in the review test">${'●'.repeat(x.c||0)}${'○'.repeat(Math.max(0,DECK_OUT-(x.c||0)))}</span></summary><div class="why" style="border-color:var(--acc)">${whyHTML(it)}</div></details></li>`};
+  box.innerHTML=`<h2 style="text-shadow:0 0 10px var(--acc)">Review deck</h2>
+  <div class="row" style="margin:10px 0;gap:26px"><div><div class="meta">Balance</div><div class="bal" style="color:${b?'var(--red)':'var(--green)'};text-shadow:0 0 12px currentColor">${b?'−'+b:'0'}</div></div><div><div class="meta">Words</div><div class="bal" style="text-shadow:0 0 12px var(--acc)">${nW}</div></div><div><div class="meta">Grammar</div><div class="bal" style="text-shadow:0 0 12px var(--green)">${nG}</div></div></div>
+  <p>Every word or grammar question you miss in any test lands here and costs 1 from your balance. Each right answer in the review test pays 1 back. An item leaves the deck only after <b>${DECK_OUT} right answers</b>, and every time it comes back in a new form: a new sentence, new options, a paraphrase or the other language. A miss sets it back to ○○○. Tap an item to see the right answer and why.</p>`+
+  (ks.length?`<div class="row"><button class="b-go" id="deckTest">Review test (${Math.min(20,ks.length)} questions)</button>${nW?'<a class="btn b-ok" href="#cards" id="deckCards">Study words as cards</a>':''}</div><ul class="dlist dk">${ks.map(item).join('')}</ul>`:'<p><b>The deck is empty.</b> Missed words and grammar questions show up here.</p>');
+  box.insertAdjacentHTML('beforeend',allTimeHTML());const ap=$('atPdf');if(ap)ap.addEventListener('click',()=>allTimePdf(ap));
+  if(!ks.length)return;
+  const dc=$('deckCards');if(dc)dc.addEventListener('click',()=>{sel=0;pos=0;flipped=false;fillDaySel()});
+  $('deckTest').addEventListener('click',()=>{const pick=shuffle(ks).slice(0,20);const qs=pick.map(k=>mkQ({ty:W.has(k)?'en':'g',w:k,c:(dk[k]||{}).c||0})).filter(Boolean);
+    runQuiz(box,'Review test',null,(s,t,wr,rt)=>{const before=deckKeys().length;
+    applyDeck(rt,wr);saveMine();fillDaySel();const out=before-deckKeys().length;
+    box.innerHTML=resultHTML(s,t,wr,'Review test',1)+`<p>${rt.length} right answer${rt.length===1?'':'s'} paid back ${rt.length} · ${wr.length} miss${wr.length===1?'':'es'} cost ${wr.length} and went back to zero.${out?' <b style="color:var(--green)">'+out+' item'+(out===1?'':'s')+' cleared from the deck.</b>':''}</p><button class="b-dim" id="again3">Back</button>`;$('again3').addEventListener('click',renderDeck);bindShot();
+  },'deck',qs)});
+}
+
+/* ---------- all-time deck: every mistake ever made, kept for good ---------- */
+function histOf(){const h=Object.assign({},mine&&mine.hist);if(!mine||!mine.hist)Object.entries(deckOf(mine)).forEach(([k,x])=>{h[k]=h[k]||(x.n||1)});return Object.entries(h).filter(([k])=>W.has(k)||/^g\d+:\d+$/.test(k)).sort((a,b)=>b[1]-a[1]||(wordDay.get(a[0])||gqOf(a[0])[0])-(wordDay.get(b[0])||gqOf(b[0])[0]))}
+function allTimeHTML(){const l=histOf();const dk=deckOf(mine);
+  return`<h2 style="margin-top:26px;text-shadow:0 0 10px var(--lil)">All-time deck</h2><p class="meta">Every word and grammar question you have ever missed, even the ones you have since learned. ✓ = cleared from the Review deck.</p>`+
+  (l.length?`<div class="row"><button class="b-sun" id="atPdf">Save as PDF</button></div><ul class="dlist dk">${l.map(([k,n])=>{const g=!W.has(k),e=keyE(k);return`<li><details><summary><span>${g?'📘 ':''}<b>${esc(g?e[1]:e[0])}</b> ${g?'<span class="meta">grammar</span>':esc(e[1])}</span><span class="meta">${dk[k]?'':'✓ '}×${n}</span></summary><div class="why" style="border-color:var(--lil)">${whyHTML({ty:g?'g':BL[k]?'bl':'en',w:k,p:null})}</div></details></li>`}).join('')}</ul>`:'<p>No mistakes yet.</p>')}
+/* tiny PDF writer: canvas pages as JPEG */
+async function pdfFromCanvases(cvs){const enc=new TextEncoder();const parts=[];let len=0;const offs=[];
+  const add=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length};
+  const jp=await Promise.all(cvs.map(cv=>new Promise(r=>cv.toBlob(b=>b.arrayBuffer().then(a=>r(new Uint8Array(a))),'image/jpeg',.88))));
+  const n=cvs.length;const W=595.28,H=841.89;add('%PDF-1.4\n');
+  const obj=(i,body)=>{offs[i]=len;add(i+' 0 obj\n');if(Array.isArray(body))body.forEach(add);else add(body);add('\nendobj\n')};
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2,`<< /Type /Pages /Kids [${cvs.map((_,k)=>(3+k*3)+' 0 R').join(' ')}] /Count ${n} >>`);
+  cvs.forEach((cv,k)=>{const p=3+k*3;const cs=`q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;
+    obj(p,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 ${p+1} 0 R >> >> /Contents ${p+2} 0 R >>`);
+    obj(p+1,[`<< /Type /XObject /Subtype /Image /Width ${cv.width} /Height ${cv.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jp[k].length} >>\nstream\n`,jp[k],'\nendstream']);
+    obj(p+2,`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`)});
+  const x=len,tot=3+n*3;add(`xref\n0 ${tot}\n0000000000 65535 f \n`+offs.slice(1,tot).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${tot} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`);
+  return new Blob(parts,{type:'application/pdf'})}
+async function allTimePdf(btn){const t=btn.textContent;btn.textContent='Making PDF…';btn.disabled=true;
+  try{await document.fonts.ready;const l=histOf();const PW=1240,PH=1754,M=90;const pages=[];let c,y;const dk=deckOf(mine);
+    const newPage=()=>{const cv=document.createElement('canvas');cv.width=PW;cv.height=PH;c=ctx2(cv);c.fillStyle='#fff';c.fillRect(0,0,PW,PH);c.fillStyle='#111';c.font='700 54px "Barlow Condensed"';c.fillText('e-YDS · All-time deck',M,120);c.font='500 28px "Barlow Condensed"';c.fillStyle='#777';c.fillText((prof()||{}).user+' · '+new Date().toLocaleDateString('en-GB')+' · page '+(pages.length+1),M,165);c.fillRect(M,190,PW-2*M,2);y=250;pages.push(cv)};
+    const put=(txt,font,col,ind)=>{c.font=font;const ls_=lines(c,txt,PW-2*M-(ind||0));const lh=parseInt(font.match(/(\d+)px/)[1])*1.3;ls_.forEach(x=>{if(y+lh>PH-M)newPage(),c.font=font;c.fillStyle=col;c.fillText(x,M+(ind||0),y);y+=lh})};
+    newPage();
+    l.forEach(([k,n],i)=>{const g=!W.has(k),e=keyE(k);const head=(i+1)+'. '+(g?'[Grammar] '+e[0]:e[0]+' = '+e[1])+'   ×'+n+(dk[k]?'':'  ✓');
+      if(y>PH-M-160)newPage();put(head,'700 34px "Barlow Condensed"','#111');
+      whyText({ty:g?'g':BL[k]?'bl':'en',w:k,p:null}).forEach(x=>put(x,'500 28px "Barlow Condensed"','#444',30));y+=18});
+    const blob=await pdfFromCanvases(pages);await DL.save({filename:'All-time-deck.pdf',data:blob});btn.textContent=t}
+  catch(e){btn.textContent='Could not save';setTimeout(()=>{btn.textContent=t},4000)}btn.disabled=false}
+
+/* ---------- save as photo ---------- */
+function lines(c,t,mw){const ws=String(t).split(/\s+/);const out=[];let line='';for(const w of ws){const tt=line?line+' '+w:w;if(c.measureText(tt).width>mw&&line){out.push(line);line=w}else line=tt}if(line)out.push(line);return out}
+function wrapTxt(c,t,x,y,mw,lh,max,gl){const ls_=lines(c,t,mw).slice(0,max||99);ls_.forEach(l=>{gl?gText(c,l,x,y,gl):c.fillText(l,x,y);y+=lh});return y}
+function rrect(c,x,y,w,h,r){c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r);else{c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}}
+function neonRect(c,x,y,w,h,r,col,fill){c.save();rrect(c,x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill()}c.strokeStyle=col;c.lineJoin='round';[[22,.06],[14,.1],[8,.2]].forEach(([lw,a])=>{c.globalAlpha=a;c.lineWidth=lw;c.stroke()});c.globalAlpha=1;c.lineWidth=4;c.stroke();c.restore()}
+function gText(c,t,x,y,col,k){k=k||1;c.save();c.lineJoin='round';c.strokeStyle=col;[[18,.07],[11,.12],[6,.22]].forEach(([lw,a])=>{c.globalAlpha=a;c.lineWidth=lw*k;c.strokeText(t,x,y)});c.restore();c.fillText(t,x,y)}
+let LOGO=null;
+async function logoW(){if(LOGO)return LOGO;const im=new Image();im.src=asset('logo.png');await im.decode();const cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;const c=ctx2(cv);c.drawImage(im,0,0);const d=c.getImageData(0,0,cv.width,cv.height);for(let i=0;i<d.data.length;i+=4){d.data[i]=255-d.data[i];d.data[i+1]=255-d.data[i+1];d.data[i+2]=255-d.data[i+2]}c.putImageData(d,0,0);return LOGO=cv}
+const ctx2=cv=>cv.getContext('2d',{willReadFrequently:true});
+async function base(col,H){await document.fonts.ready;const T=TH();const cv=document.createElement('canvas');cv.width=1080;cv.height=H||1350;const c=ctx2(cv);const h=cv.height;const acc=settings.accent;
+  const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,T.glow);g.addColorStop(.35,T.bg2);g.addColorStop(1,T.bg);c.fillStyle=g;c.fillRect(0,0,1080,h);
+  neonRect(c,50,50,980,h-230,28,col,T.panel);
+  c.save();c.fillStyle='#fff';c.font='100px Yellowtail';gText(c,'e-YDS',70,h-58,acc,1.2);c.restore();
+  try{const lg=await logoW();const w=230,lh=w*lg.height/lg.width;c.fillStyle=T.mute;c.font='600 30px "Barlow Condensed"';c.fillText('by',1080-w-110,h-82);c.drawImage(lg,1080-w-60,h-110-lh/2,w,lh)}catch(e){}
+  return{cv,c,h}}
+const tagOf=t=>{const m=/Day (\d+)/.exec(t||'');return m?'Day'+m[1]:/^Weekend/.test(t||'')?'Weekend':'Review'};
+async function save2(cv,name){const blob=await new Promise(r=>cv.toBlob(r,'image/png'));try{await DL.save({filename:name,data:blob})}catch(e){$('cardNote').textContent='The photo could not be saved.'}}
+async function shotCardOf(w,label,file){const e=W.get(w);const{cv,c,h}=await base(TH().cyan);
+  c.fillStyle=TH().mute;c.font='600 34px "Barlow Condensed"';c.fillText(label,100,130);
+  c.textAlign='center';const X=540;
+  c.font='92px Audiowide';const wl=lines(c,e[0],860).slice(0,2);
+  c.font='italic 500 38px "Barlow Condensed"';const sl=lines(c,sentOf(w),820).slice(0,4);
+  c.font='500 40px "Barlow Condensed"';const syn=e[2].slice(0,4).join(', ');const yl=syn?lines(c,syn,860).slice(0,2):[];
+  c.font='700 80px "Barlow Condensed"';const tl=lines(c,e[1],860).slice(0,2);
+  const tot=wl.length*104+yl.length*50+20+tl.length*88+50+sl.length*48;let y=Math.max(260,(170+(h-230))/2-tot/2+70);
+  c.save();c.fillStyle='#fff';c.font='92px Audiowide';wl.forEach(l=>{gText(c,l,X,y,settings.accent);y+=104});c.restore();
+  c.fillStyle=TH().lil;c.font='500 40px "Barlow Condensed"';yl.forEach(l=>{c.fillText(l,X,y);y+=50});y+=40;
+  c.save();c.fillStyle='#fff';c.font='700 80px "Barlow Condensed"';tl.forEach(l=>{gText(c,l,X,y,TH().cyan);y+=88});c.restore();
+  y+=40;c.fillStyle=TH().lil;c.font='italic 500 38px "Barlow Condensed"';sl.forEach(l=>{c.fillText(l,X,y);y+=48});
+  return save2(cv,file)}
+function shotCard(){const w=cardWords()[pos];if(!w)return;const tag=sel===0?'Review':'Day'+sel;return shotCardOf(w,sel===0?'Review deck':'Day '+sel+' · '+fmt(DAYS[sel-1].date),tag+'-Q'+(pos+1)+'.png')}
+async function shotQ(Q){if(!Q)return;const{q,title,n,of,pick}=Q;const para=q.type!=='en';const why=pick&&pick!==q.ans?whyText(wItem(q,pick)):[];
+  const m=ctx2(document.createElement('canvas'));m.font=para?'500 40px "Barlow Condensed"':'60px Audiowide';
+  const pl=lines(m,q.prompt,880).length*(para?50:70);m.font='600 36px "Barlow Condensed"';
+  const ol=q.opts.map(o=>lines(m,o,780));const oh=ol.reduce((a,l)=>a+l.length*44+44,0)+ol.length*18;
+  m.font='500 32px "Barlow Condensed"';const wl=why.map(t=>lines(m,t,860));const wh=wl.reduce((a,l)=>a+l.length*40+10,0)+(why.length?40:0);
+  const H=Math.max(1350,380+pl+oh+wh+260);const{cv,c,h}=await base(settings.accent,H);
+  c.fillStyle=TH().mute;c.font='600 34px "Barlow Condensed"';c.fillText(title+(of?' · question '+n+' of '+of:''),100,130);
+  c.fillStyle=TH().lil;c.font='500 34px "Barlow Condensed"';c.fillText(q.sub,100,190);
+  c.fillStyle='#fff';let y;if(para){c.font='500 40px "Barlow Condensed"';y=wrapTxt(c,q.prompt,100,260,880,50)}else{c.save();c.font='60px Audiowide';y=wrapTxt(c,q.prompt,100,270,880,70,0,settings.accent);c.restore()}
+  y+=30;
+  q.opts.forEach((o,k)=>{const ls_=ol[k];const bh=ls_.length*44+44;const isR=o===q.ans,isW=o===pick&&!isR;
+    const col=isR?'#3dff9a':isW?'#ff5a6a':TH().line;
+    if(isR||isW)neonRect(c,100,y,880,bh,18,col,isR?'rgba(61,255,154,.18)':'rgba(255,90,106,.18)');else{c.save();rrect(c,100,y,880,bh,18);c.strokeStyle=col;c.lineWidth=3;c.stroke();c.restore()}
+    c.fillStyle=isR?'#3dff9a':isW?'#ff8a95':TH().ink;c.font='700 36px "Barlow Condensed"';c.fillText(isR?'✓':isW?'✗':String.fromCharCode(65+k),126,y+52);
+    c.fillStyle='#fff';c.font='600 36px "Barlow Condensed"';let yy=y+52;ls_.forEach(l=>{c.fillText(l,176,yy);yy+=44});y+=bh+18});
+  c.font='500 32px "Barlow Condensed"';if(why.length){y+=20;c.fillStyle='#ff8a95';c.fillRect(100,y,4,wh-40);wl.forEach((l,k)=>{c.fillStyle=k===0?'#fff':TH().mute;l.forEach(t=>{y+=40;c.fillText(t,120,y)});y+=10})}
+  else{const e=W.get(q.w);c.fillStyle=TH().mute;if(e&&y<h-240)c.fillText(e[0]+' = '+e[1],100,y+30)}
+  return save2(cv,tagOf(title)+'-Q'+n+'.png')}
+async function shotRes(){if(!lastRes)return;const r=lastRes;
+  const m=ctx2(document.createElement('canvas'));m.font='500 34px "Barlow Condensed"';
+  const rows=r.wrong.map(w=>{const e=keyE(w);return lines(m,e[0]+': '+e[1],860)});
+  const H=Math.max(1350,600+rows.reduce((a,l)=>a+l.length*42+6,0)+260);
+  const{cv,c}=await base('#ffe46b',H);
+  c.fillStyle=TH().mute;c.font='600 40px "Barlow Condensed"';c.fillText(r.title+' · '+fmt(ymd(new Date())),100,140);
+  c.save();c.fillStyle='#fff';c.font='150px Audiowide';gText(c,r.score+'/'+r.total,100,330,settings.accent,1.3);c.restore();
+  c.fillStyle='#ffe46b';c.font='700 70px "Barlow Condensed"';c.fillText(Math.round(100*r.score/r.total)+'%',100,430);
+  c.fillStyle='#fff';c.font='700 40px "Barlow Condensed"';let y=520;if(r.wrong.length){c.fillText('Look at these again ('+r.wrong.length+'):',100,y);y+=56;c.font='500 34px "Barlow Condensed"';c.fillStyle=TH().ink;
+    rows.forEach(ls_=>{ls_.forEach((l,j)=>{c.fillText(l,j?130:100,y);y+=42});y+=6})}else c.fillText('All correct.',100,y);
+  return save2(cv,tagOf(r.title)+'.png')}
+
+
+/* ---------- Sunday mock exam (past ÖSYM YDS, PDF + answer sheet) ---------- */
+const MOCK=[{"n": 1, "date": "2026-12-13", "title": "2017 Spring", "k": "QUNEREJDREFEQ0FEQUVDQ0RBRENFQkRDQkFDREJDQkRBREVFQ0VDQ0NBRUNCRUFDREJCQ0NBQUFERUJFQkNDQUVFQ0NCRUJDRERDREJEREM="}, {"n": 2, "date": "2026-12-20", "title": "2018 Spring", "k": "QkRBRENEREJFRURDREJERURBRENDQkJERERCRURBQ0FBQkRFREFBQUREREJCQURCQ0JCQUREQUJDRUJBQ0RDRUVFRENCQ0NDRENFQkRCQ0M="}, {"n": 3, "date": "2026-12-27", "title": "2018 Autumn", "k": "RENDQUVDQkJBQUVCQ0VERENBRURCQ0RCRUJCRUJEQURBRERBRERDREVDQ0REQ0NEQ0RBQ0RCRUJBREJCRURBRUNDQkVDREJFRUNCREJBREQ="}, {"n": 4, "date": "2027-01-03", "title": "2018 YDS/3", "k": "REVCQ0NCQUNERUVEQkVEQkJEQUVDQkJDREVBRUNFQ0REQkVBQkRDQkRCRUVDRUREQkRDQUFBQkNDQUNEQ0RCQUVCQkRDQ0JEQkJBRUFFQUI="}, {"n": 5, "date": "2027-01-10", "title": "2019 YDS/3", "k": "RENBQUNDREFDQkVCRUJCQkJCQUNEREVEQ0FBQ0FFQUJCRENDQURFQ0REQkREQ0NERENERENCQ0FFREJERUFFREJDQkNCQkRDRUJEQ0JBQ0E="}, {"n": 6, "date": "2027-01-17", "title": "2020 YDS/1", "k": "Q0NEQkVCQUFBQkFFQUJBQkVCRENCRENCQ0JDQkNBQ0FBQ0RCQ0FBQUNCQUFBQ0JDQUJBRUVFREJFQkJDQURCREJFQ0VBREFDQkNFREFCQkE="}, {"n": 7, "date": "2027-01-24", "title": "2021 YDS/1", "k": "QkJEQ0RDRURBRERDQkJCRERCQUFFQkNBQ0NFQ0JBQUFCQ0FFREJCQ0RDREREREJEQkJEQURDQ0FFQ0VEQUVCQ0JFQ0FCREVBRUJFRUFDRUM="}, {"n": 8, "date": "2027-01-31", "title": "2021 YDS/2", "k": "QkREQ0NEQUFCREJEQURCQ0JDREJCQ0FBQUFDREFCRURBRENBQUJBQUVEREJCRENFQkRBQUNBRURBQ0JERUNDRUVEQUNDQ0JFQ0NFQ0JBREI="}];
+const mockStart=m=>{const x=pd(m.date);x.setHours(0,0,0,0);return x};
+const mockLate=m=>{const x=pd(m.date);x.setHours(DEADLINE_H,0,0,0);return x};
+const mockEnd=m=>{const x=pd(m.date);x.setDate(x.getDate()+1);x.setHours(DEADLINE_H,0,0,0);return x};
+const mockKey=m=>atob(m.k).split('').reverse().join('');
+let mockConfirm=false;
+function curMock(){const n=Date.now();return MOCK.find(m=>n>=mockStart(m).getTime()&&n<mockEnd(m).getTime())||null}
+function renderMock(){
+  const box=$('mockBox');fillMissed();const head=`<h2 style="text-shadow:0 0 10px var(--acc)">Sunday mock exam</h2>`;
+  const past=MOCK.filter(m=>Date.now()>=mockStart(m).getTime()).map(m=>{const r=mine&&mine.mock&&mine.mock[m.n];return`<tr><td>Mock ${m.n} · ${fmt(m.date)}</td><td class="meta">${esc(m.title)}</td><td class="n">${r?(r.miss?'<span class="meta">not taken</span> ':'')+pill(Math.round(100*r.s/r.t))+(r.late?' <span class="meta">late</span>':''):'–'}</td></tr>`}).join('');
+  const hist=past?`<h3>Your mocks</h3><table><tbody>${past}</tbody></table>`:'';
+  const m=curMock();
+  if(!m){const nx=MOCK.find(x=>Date.now()<mockStart(x).getTime());box.innerHTML=head+(nx?`<p>Next mock: <b>Mock ${nx.n} · ${fmt(nx.date)}</b> (Sunday).</p>`:'<p>All mock exams are done.</p>')+`<p class="meta">Every Sunday: one real past ÖSYM YDS, 80 questions, 180 minutes. Download the booklet, solve it on paper, then enter your answers here. Score = correct × 1.25. Missed it? Make it up on Monday until 23:00; after that it counts as 0.</p>`+hist;return}
+  const done=mine&&mine.mock&&mine.mock[m.n];const late=Date.now()>=mockLate(m).getTime();
+  const dlBtn=`<button class="b-dim" id="mockPdf">⬇ Download booklet (PDF)</button>`;
+  if(done){const r=done;const ans=r.a||'';const key=mockKey(m);let rows='';
+    if(ans){const wr=[];for(let i=0;i<80;i++){if(ans[i]!==key[i])wr.push(`<span class="pill" style="min-width:0;font-size:13px;color:${ans[i]==='-'?'var(--sun)':'var(--red)'}">${i+1}: ${ans[i]==='-'?'blank':ans[i]} → ${key[i]}</span>`)}rows=wr.length?`<h3>To check (${wr.length})</h3><div class="row" style="flex-wrap:wrap;gap:6px">${wr.join('')}</div>`:''}
+    box.innerHTML=head+`<p class="meta">Mock ${m.n} · ${fmt(m.date)} · ${esc(m.title)}</p>`+(r.miss?`<p>Not taken in time, recorded as <b>0</b>.</p>`:`<p style="font-size:22px">Score <b>${(r.s*1.25).toFixed(2).replace(/\.00$/,'')}</b> / 100 <span class="meta">· ${r.s} correct, ${r.w||0} wrong, ${r.b||0} blank${r.late?' · made up on Monday':''}</span></p>`)+rows+`<div class="row">${dlBtn}</div>`+hist;
+    bindMockPdf(m);return}
+  const dk='ey60-mockdraft-'+m.n;let draft=ls.get(dk,'')||'';draft=(draft+'-'.repeat(80)).slice(0,80).split('');
+  const cell=i=>`<div class="ms-row"><b>${i+1}</b>${'ABCDE'.split('').map(c=>`<button type="button" data-q="${i}" data-c="${c}" aria-pressed="${draft[i]===c}">${c}</button>`).join('')}</div>`;
+  const filled=()=>draft.filter(x=>x!=='-').length;
+  box.innerHTML=head+`<p class="meta">Mock ${m.n} · ${fmt(m.date)} · ${esc(m.title)} · 80 questions · 180 minutes</p>`+(late?`<p style="color:var(--sun)">Monday make-up: open until ${fmt(ymd(mockEnd(m)))} 23:00. It is marked as late.</p>`:`<p class="meta">Open until Sunday 23:00 (make-up on Monday until 23:00, marked late).</p>`)+
+   `<p>1. Download the booklet. 2. Solve it on paper in 180 minutes. 3. Mark your answers below and submit once. Leave a question blank if you skipped it. Your answers are kept on this device until you submit.</p><div class="row">${dlBtn}</div>`+
+   `<div class="msheet">${Array.from({length:80},(_,i)=>cell(i)).join('')}</div><p class="meta" id="mockCnt">${filled()}/80 answered</p><div class="row"><button class="b-sun" id="mockSub">${mockConfirm?'Yes, submit now':'Submit answers'}</button>${mockConfirm?'<button class="b-dim" id="mockNo">Not yet</button>':''}</div>`+hist;
+  bindMockPdf(m);
+  box.querySelectorAll('.msheet button').forEach(b=>b.addEventListener('click',()=>{const q=+b.dataset.q;draft[q]=draft[q]===b.dataset.c?'-':b.dataset.c;ls.set(dk,draft.join(''));b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===draft[q]));$('mockCnt').textContent=filled()+'/80 answered'}));
+  if(mockConfirm)$('mockNo').addEventListener('click',()=>{mockConfirm=false;renderMock()});
+  $('mockSub').addEventListener('click',()=>{if(!mockConfirm){mockConfirm=true;renderMock();return}mockConfirm=false;
+    const key=mockKey(m);let c=0,w=0,bl=0;draft.forEach((x,i)=>{if(x==='-')bl++;else if(x===key[i])c++;else w++});
+    if(!mine)mine={daily:{},weekend:{}};const lateNow=Date.now()>=mockLate(m).getTime();if(Date.now()>=mockEnd(m).getTime()){renderMock();return}
+    mine.mock=Object.assign({},mine.mock,{[m.n]:Object.assign({s:c,t:80,w,b:bl,a:draft.join(''),at:Date.now()},lateNow?{late:1}:{})});
+    ls.set('ey2-mine',mine);if(db&&uid){push().catch(()=>{});renderGroup()}renderMock()});
+}
+function bindMockPdf(m){const b=$('mockPdf');if(!b)return;b.addEventListener('click',()=>getPdf('Mock-'+m.n+'.pdf',b))}
+/* ---------- group ---------- */
+function avg(o){const v=Object.values(o||{});if(!v.length)return null;return Math.round(100*v.reduce((a,x)=>a+x.s/x.t,0)/v.length)}
+const pill=p=>p==null?'–':`<span class="pill" style="color:${p>=80?'var(--green)':p>=60?'var(--sun)':'var(--red)'}">${p}%</span>`;
+function withZeros(r){const dd=Object.assign({},r&&r.daily);for(const k of Object.keys(dd))if(dd[k].miss&&+k<=FREE_TO)delete dd[k];const o={daily:dd,weekend:Object.assign({},r&&r.weekend),mock:Object.assign({},r&&r.mock)};for(const m of MOCK){if(Date.now()<mockEnd(m).getTime())break;if(!joinedBefore(r,m.date))continue;if(!o.mock[m.n])o.mock[m.n]={s:0,t:80,miss:1}}for(let d=ZERO_FROM;d<=57;d++){if(!passed(d))break;if(!joinedBefore(r,DAYS[d-1].date))continue;if(!o.daily[d])o.daily[d]={s:0,t:25,miss:1}}for(const k of wkSats()){if(Date.now()<wkEnd(k).getTime())break;if(!joinedBefore(r,k))continue;if(!o.weekend[k])o.weekend[k]={s:0,t:100,miss:1}}return o}
+const HIDDEN=['applereview'];
+const hiddenUser=i=>{const p=results[i]&&results[i].profile;return!!(p&&HIDDEN.includes(String(p.user||'').toLowerCase()))};
+function trophies(r){let t=0;const half=x=>x.late?.5:1;
+  Object.values(r.daily||{}).forEach(x=>{if(x.miss)return;t+=(x.s*5+(x.s/x.t>=.8?25:0))*half(x)});
+  Object.values(r.weekend||{}).forEach(x=>{if(x.miss)return;t+=x.s*5/2*half(x)});
+  Object.values(r.mock||{}).forEach(x=>{if(x.miss)return;t+=x.s*5/2*half(x)});
+  Object.values(r.gram||{}).forEach(x=>{t+=x.s*2});
+  return Math.round(t)}
+let lbSig=null;
+function renderBoard(force){
+  const ids=Object.keys(results).filter(i=>!hiddenUser(i));const box=$('lb');if(!ids.length){box.innerHTML='';box.style.height='0';return}
+  const rows=ids.map(i=>({i,t:trophies(results[i]),av:results[i].profile?results[i].profile.avatar:null})).sort((a,b)=>b.t-a.t||nameOf(a.i).localeCompare(nameOf(b.i)));
+  const sig=rows.map(x=>x.i+':'+x.t).join('|');if(!force&&sig===lbSig)return;lbSig=sig;
+  const H=66,n=rows.length;box.style.height=(n*H)+'px';
+  const start=rows.slice().sort(()=>Math.random()-.5);
+  box.innerHTML=start.map((x,k)=>`<div class="lb-row" data-i="${esc(x.i)}" style="transform:translateY(${k*H}px)"><span class="lb-crown">👑</span><span class="lb-rank">${k+1}.</span>${x.av!=null?avSVG(x.av,34):''}<span class="lb-name">${esc(nameOf(x.i))}${x.i===uid?' <span class="meta">(you)</span>':''}</span><span class="lb-pts" data-t="${x.t}">0 🏆</span></div>`).join('');
+  const els={};box.querySelectorAll('.lb-row').forEach(e=>els[e.dataset.i]=e);
+  const order=start.map(x=>x.i),goal=rows.map(x=>x.i),pts={};rows.forEach(x=>pts[x.i]=0);
+  const total={};rows.forEach(x=>total[x.i]=x.t);
+  const place=()=>order.forEach((id,k)=>{const e=els[id];e.style.transform=`translateY(${k*H}px)`;e.querySelector('.lb-rank').textContent=(k+1)+'.'});
+  const t0=performance.now(),dur=2600+n*500;
+  (function count(now){const f=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-f,2.2);box.querySelectorAll('.lb-pts').forEach(p=>p.textContent=Math.round(+p.dataset.t*e).toLocaleString('en-US')+' 🏆');if(f<1)requestAnimationFrame(count)})(t0);
+  // swaps: move each row up one place at a time (like climbing a ladder), each step a little slower
+  const steps=[];const o=order.slice();
+  for(let pos=0;pos<n;pos++){let k=o.indexOf(goal[pos]);while(k>pos){steps.push([o[k],o[k-1]]);[o[k-1],o[k]]=[o[k],o[k-1]];k--}}
+  let delay=600;const gap0=Math.min(520,3200/Math.max(1,steps.length));
+  steps.forEach(([up,down],k)=>{delay+=gap0*(1+k/Math.max(1,steps.length));setTimeout(()=>{const a=order.indexOf(up);order[a]=down;order[a-1]=up;
+    const e=els[up];e.style.zIndex=String(20+k);e.classList.remove('up');void e.offsetWidth;e.classList.add('up');place()},delay)});
+  setTimeout(()=>{order.forEach((id,k)=>{const e=els[id];if(k<3)e.classList.add('p'+(k+1));if(k===0)setTimeout(()=>e.classList.add('done'),400)})},delay+700);
+}
+async function renderGroup(){
+  await loadGroup();
+  renderBoard();
+  const ids=Object.keys(results).filter(i=>!hiddenUser(i));
+  if(!ids.length){$('gBody').innerHTML=`<tr><td colspan="7">${navigator.onLine===false?'No connection.':'Nobody has taken a test yet.'}</td></tr>`;$('gGrid').innerHTML='';return}
+  const rows=ids.map(i=>{const r=withZeros(results[i]);const ds=Object.entries(r.daily||{}).filter(x=>!x[1].miss);const last=ds.sort((a,b)=>(b[1].at||0)-(a[1].at||0))[0];return{i,r,n:ds.length,da:avg(r.daily),wa:avg(r.weekend),ma:avg(r.mock),last:last?`Day ${last[0]} · ${last[1].s}/${last[1].t}`:'–',dn:Object.keys(deckOf(results[i])).length,bal:debt(results[i]),av:results[i].profile?results[i].profile.avatar:null}}).sort((a,b)=>(b.da??-1)-(a.da??-1));
+  $('gBody').innerHTML=rows.map(r=>`<tr><td><span style="display:inline-flex;gap:8px;align-items:center">${r.av!=null?avSVG(r.av,30):''}<b>${esc(nameOf(r.i))}</b></span>${r.i===uid?' (you)':''}${earned(results[r.i])?' <span class="pill" style="color:var(--sun);min-width:0;font-size:13px" title="80%+ on today\'s test: tomorrow\'s cards are open">early ⭐</span>':''}</td><td class="n">${r.n}</td><td class="n">${pill(r.da)}</td><td class="n">${pill(r.wa)}</td><td class="n">${pill(r.ma)}</td><td class="n">${esc(r.last)}</td><td class="n">${r.bal?'−'+r.bal:'0'} <span class="meta">(${r.dn} words)</span></td></tr>`).join('');
+  const span=[];for(let d=Math.max(1,Math.min(today,57)-9);d<=Math.min(today,57);d++)span.push(d);
+  $('gGrid').innerHTML=`<tr><th>Name</th>${span.map(d=>`<th class="n">D${d}</th>`).join('')}</tr>`+rows.map(r=>`<tr><td>${esc(nameOf(r.i))}</td>${span.map(d=>{const x=(r.r.daily||{})[d];return`<td class="n">${x?pill(Math.round(100*x.s/x.t)):'–'}</td>`}).join('')}</tr>`).join('');
+}
+
+/* ---------- library ---------- */
+let libOpen=null;
+function renderLibrary(){
+  const o=Math.min(openTo(),57);const days=DAYS.filter(d=>d.d<=Math.min(today,60)&&d.d<=Math.max(o,today)).slice().reverse();
+  $('libList').innerHTML=days.map(d=>`<li><div><b style="font:400 20px Audiowide;color:#fff">D${d.d}</b> <span class="meta">${fmt(d.date)}</span><div class="meta" style="font-size:15px">${esc(d.g)}</div></div><div class="row">${PDFS.includes(d.d)&&DL?`<button class="b-go" data-pdf="${d.d}" style="min-height:42px">PDF</button>`:PDFS.includes(d.d)?'':'<span class="meta">PDF soon</span>'}${d.w.length?`<button class="b-dim" data-wl="${d.d}" style="min-height:42px" aria-expanded="${libOpen===d.d}">${libOpen===d.d?'Hide':'Words'}</button>`:''}</div>${libOpen===d.d?`<div class="wl">${d.w.map(w=>`<div><b>${esc(w)}</b> · ${esc(W.get(w)[1])}</div>`).join('')}</div>`:''}</li>`).join('');
+  $('libList').querySelectorAll('[data-wl]').forEach(b=>b.addEventListener('click',()=>{const d=+b.dataset.wl;libOpen=libOpen===d?null:d;renderLibrary()}));
+  $('libList').querySelectorAll('[data-pdf]').forEach(b=>b.addEventListener('click',()=>getPdf('Day-'+b.dataset.pdf+'.pdf',b)));
+  renderWords();
+}
+function renderWords(){
+  const q=$('q').value.trim().toLocaleLowerCase('tr');
+  const rows=ALL.filter(e=>(wordDay.get(e[0])||99)<=openTo()).filter(e=>!q||e[0].includes(q)||e[1].toLocaleLowerCase('tr').includes(q)||e[2].join(' ').includes(q));
+  $('wBody').innerHTML=rows.slice(0,limit).map(e=>`<tr><td>${wordDay.get(e[0])||''}</td><td><b>${esc(e[0])}</b></td><td>${esc(e[1])}</td><td class="meta">${esc(e[2].join(', '))}</td></tr>`).join('')||'<tr><td colspan="4">No matching words.</td></tr>';
+  $('more').classList.toggle('hidden',rows.length<=limit);
+}
+
+/* ---------- profile ---------- */
+function renderProfile(){
+  const p=prof()||{user:'You',avatar:0};const m=withZeros(mine||{});const ds=Object.values(m.daily||{}).filter(x=>!x.miss).length;
+  let streak=0;for(let d=Math.min(today,57);d>=1;d--){const x=(mine&&mine.daily||{})[d];if(x&&!x.miss)streak++;else if(d===today&&!passed(d))continue;else break}
+  $('profBox').innerHTML=`<div class="prof">${avSVG(p.avatar,110)}<div><h2 style="text-shadow:0 0 10px var(--acc)">${esc(p.nick||p.user)}</h2><div class="meta">@${esc(p.user)}${p.since?' · since '+fmt(ymd(new Date(p.since))):''}</div><div class="row" style="margin-top:10px"><button class="b-dim" id="chAv" style="min-height:40px">Change avatar</button><button class="b-red" id="out" style="min-height:40px">Sign out</button></div></div></div>
+  <div class="avgrid hidden" id="avEdit"></div>
+  <div class="stats"><div class="stat"><span class="meta">Daily tests</span><b>${ds}</b></div><div class="stat"><span class="meta">Daily avg</span><b>${avg(m.daily)==null?'–':avg(m.daily)+'%'}</b></div><div class="stat"><span class="meta">Weekend avg</span><b>${avg(m.weekend)==null?'–':avg(m.weekend)+'%'}</b></div><div class="stat"><span class="meta">Streak</span><b>${streak}</b></div><div class="stat"><span class="meta">Balance</span><b style="color:${debt(mine)?'var(--red)':'var(--green)'}">${debt(mine)?'−'+debt(mine):'0'}</b></div><div class="stat"><span class="meta">Saved</span><b>${savedOf().length}</b></div></div>`;
+  $('out').addEventListener('click',logout);
+  $('chAv').addEventListener('click',()=>{const g=$('avEdit');g.classList.toggle('hidden');g.innerHTML=AV.map((a,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===+p.avatar}" aria-label="${a[2]}">${avSVG(i,76)}</button>`).join('');g.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{if(!mine.profile)return;mine.profile=Object.assign({},mine.profile,{avatar:+b.dataset.i});saveMine();renderProfile()}))});
+  renderSaved();renderSettings();
+}
+function renderSaved(){
+  const s=savedOf();
+  $('savedList').innerHTML=s.length?s.map((x,k)=>{const e=W.get(x.w)||[x.w,''];return`<li><div style="flex:1 1 220px">${x.t==='card'?`<b>${esc(e[0])}</b> · ${esc(e[1])}<div class="meta">Card${wordDay.get(x.w)?' · Day '+wordDay.get(x.w):''}</div>`:`<div>${esc(x.prompt)}</div><div style="color:var(--green)">✓ ${esc(x.ans)}</div><div class="meta">${esc(x.title||'Question')}${x.n?' · Q'+x.n:''}</div>`}</div><div class="row">${DL?`<button class="ic" data-shot="${k}" aria-label="Save as photo" title="Save as photo">${CAM}</button>`:''}<button class="ic" data-del="${k}" aria-label="Remove" title="Remove" style="--c:var(--red)">✕</button></div></li>`}).join(''):'<li class="meta">Nothing saved yet. Tap the bookmark on a card, or on a question after you answer it.</li>';
+  $('savedList').querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{const s=savedOf().slice();s.splice(+b.dataset.del,1);mine.saved=s;saveMine();renderProfile()}));
+  $('savedList').querySelectorAll('[data-shot]').forEach(b=>b.addEventListener('click',()=>{const x=savedOf()[+b.dataset.shot];if(x.t==='card'){const d=wordDay.get(x.w);const idx=d?DAYS[d-1].w.indexOf(x.w)+1:1;shotCardOf(x.w,d?'Day '+d+' · '+fmt(DAYS[d-1].date):'Saved card',(d?'Day'+d:'Saved')+'-Q'+idx+'.png')}else shotQ({q:{type:x.type,w:x.w,sub:x.sub,prompt:x.prompt,opts:x.opts,ans:x.ans},title:x.title||'Saved',n:x.n||1,of:0,pick:x.pick})}));
+}
+function renderSettings(){
+  const p=prof()||{};
+  const vOpts=[['device','Real recording, then phone voice (default)'],['phone','Phone voice only']].concat(TT?CLAUDE_V.map(v=>[`claude:${v}`,'Claude · '+v[0].toUpperCase()+v.slice(1)]):[]).concat(VOICES.map(v=>['dev:'+v.name,v.name+' ('+v.lang+')']));
+  $('setBox').innerHTML=`<h2 style="text-shadow:0 0 10px var(--lil)">Settings</h2>
+  <div class="f" style="margin-top:10px;font-weight:600">Neon colour</div><div class="swatches">${ACCENTS.map(([n,c])=>`<button type="button" style="--s:${c};--s2:${THEMES[c].cyan}" data-c="${c}" aria-label="${n}" aria-pressed="${settings.accent===c}"></button>`).join('')}</div>
+  <label class="f">Pronunciation voice<select id="sVoice">${vOpts.map(([v,l])=>`<option value="${esc(v)}" ${settings.voice===v?'selected':''}>${esc(l)}</option>`).join('')}</select></label>
+  <label class="f">Speed <span class="meta" id="rv">${(+settings.rate).toFixed(2)}×</span><input id="sRate" type="range" min="0.7" max="1.3" step="0.05" value="${settings.rate}" style="min-height:30px;padding:0"></label>
+  <div class="row" style="margin-top:10px"><button class="b-dim" id="tryV">🔊 Try it</button></div>
+  <label class="f">Nickname shown in the group<input id="sNick" maxlength="24" value="${esc(p.nick||'')}" placeholder="${esc(p.user||'')}"></label>
+  <div class="row" style="margin-top:10px"><button class="b-go" id="saveNick">Save nickname</button><span class="meta" id="nickOk"></span></div>
+  <label class="f">Your e-mail (only for reminders, not shown to the group)<input id="sMail" type="email" maxlength="80" value="${esc((mine&&mine.mail)||'')}" placeholder="name@gmail.com"></label>
+  <div class="row" style="margin-top:10px"><button class="b-go" id="saveMail">Save e-mail</button><span class="meta" id="mailOk"></span></div>
+  <div class="f" style="margin-top:18px;font-weight:600">Change PIN</div><div class="row"><label class="f" style="flex:1">Current PIN${pinInput('pOld','current-password')}</label><label class="f" style="flex:1">New PIN${pinInput('pNew','new-password')}</label></div>
+  <div class="row" style="margin-top:10px"><button class="b-dim" id="savePin">Change PIN</button><span class="meta" id="pinOk"></span></div>
+  <div class="f" style="margin-top:26px;font-weight:600;color:var(--red)">Delete account</div>
+  <p class="meta" style="margin:4px 0 0">This removes your account, scores and saved items from the group for good.</p>
+  <div class="row" style="margin-top:10px"><button class="b-red" id="delOpen">Delete account</button></div>
+  <div id="delBox" class="hidden"><label class="f">Type <b>delete</b> to confirm<input id="delWord" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="delete"></label>
+  <label class="f">Your PIN${pinInput('delPin','current-password')}</label>
+  <div class="row" style="margin-top:10px"><button class="b-red" id="delGo">Delete my account</button><button class="b-dim" id="delNo">Cancel</button><span class="meta" id="delOk"></span></div></div>`;
+  $('setBox').querySelectorAll('[data-c]').forEach(b=>b.addEventListener('click',()=>{settings.accent=b.dataset.c;ls.set('ey60-set',settings);applyAccent();renderSettings()}));
+  $('sVoice').addEventListener('change',e=>{settings.voice=e.target.value;ls.set('ey60-set',settings)});
+  $('sRate').addEventListener('input',e=>{settings.rate=+e.target.value;$('rv').textContent=settings.rate.toFixed(2)+'×';ls.set('ey60-set',settings)});
+  $('tryV').addEventListener('click',()=>speak('pollution. Air pollution in the city has fallen.'));
+  $('savePin').addEventListener('click',async()=>{const o=$('pOld').value,n=$('pNew').value;if(!/^\d{4}$/.test(n)){$('pinOk').textContent=ERR.bad_pin;return}$('pinOk').textContent='…';try{await api('pin',{tok:TOK,old:o,pin:n});$('pinOk').textContent='PIN changed.';$('pOld').value='';$('pNew').value=''}catch(e){$('pinOk').textContent=e&&e.err==='wrong'?'The current PIN is wrong.':errText(e)}});
+  $('delOpen').addEventListener('click',()=>{$('delBox').classList.remove('hidden');$('delOpen').classList.add('hidden');$('delWord').focus()});
+  $('delNo').addEventListener('click',()=>{$('delBox').classList.add('hidden');$('delOpen').classList.remove('hidden');$('delWord').value='';$('delPin').value='';$('delOk').textContent=''});
+  $('delGo').addEventListener('click',async()=>{const w=$('delWord').value.trim().toLowerCase(),pn=$('delPin').value;
+    if(w!=='delete'){$('delOk').textContent='Type delete first.';return}if(!/^\d{4}$/.test(pn)){$('delOk').textContent=ERR.bad_pin;return}
+    $('delOk').textContent='…';$('delGo').disabled=true;
+    try{await api('deleteMe',{tok:TOK,pin:pn,confirm:'delete'});ls.set('ey2-user',null);seen={};ls.set('ey60-seen',{});ls.set('ey60-seen-uid',null);logout(true);showAuth('Account deleted.')}
+    catch(e){$('delGo').disabled=false;$('delOk').textContent=e&&e.err==='wrong'?'The PIN is wrong.':errText(e)}});
+  $('saveMail').addEventListener('click',()=>{if(!mine)return;const v=$('sMail').value.trim();if(v&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){$('mailOk').textContent='Check the address.';return}mine.mail=v;saveMine();$('mailOk').textContent='Saved.'});
+  $('saveNick').addEventListener('click',()=>{if(!mine||!mine.profile)return;mine.profile=Object.assign({},mine.profile,{nick:$('sNick').value.trim()});saveMine();$('nickOk').textContent='Saved.';renderProfile()});
+}
+
+/* ---------- storage ---------- */
+function save(kind,key,s,t,late){
+  if(!mine)mine={daily:{},weekend:{}};
+  mine[kind]=Object.assign({},mine[kind],{[key]:Object.assign({s,t,at:Date.now()},late?{late:1}:{})});
+  ls.set('ey2-mine',mine);
+  fillDaySel();
+  if(db&&uid){push().catch(()=>{$('gNote').textContent='The last score could not be saved. Reload the page and try again.'});renderGroup()}
+}
+
+/* ---------- routing ---------- */
+const views=['cards','test','review','weekend','mock','group','library','profile'];
+const STUDY=['cards','test','review','weekend','mock'];
+const OLD={mistakes:'review',kartlar:'cards',tekrar:'review',sinav:'weekend',grup:'group',kelimeler:'library',words:'library'};
+function route(){if(!authed)return;let h=location.hash.slice(1);if(runOn()&&h!=='test'){history.replaceState(null,'','#test');h='test'}document.body.classList.toggle('inrun',runOn());if(OLD[h]){history.replaceState(null,'','#'+OLD[h]);h=OLD[h]}const v=views.includes(h)?h:'cards';views.forEach(x=>$(x).classList.toggle('on',x===v));
+  $('studyNav').classList.toggle('hidden',!STUDY.includes(v));
+  $('mailNag').classList.toggle('hidden',!STUDY.includes(v)||runOn()||!mine||!!mine.mail);
+  document.querySelectorAll('#studyNav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  const t=STUDY.includes(v)?'study':v;document.querySelectorAll('#tabbar a').forEach(a=>{if(a.dataset.t===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  document.querySelector('#tabbar a[data-t=study]').setAttribute('href','#'+(STUDY.includes(v)?v:(ls.get('ey60-last','cards'))));if(STUDY.includes(v))ls.set('ey60-last',v);
+  if(v==='cards')renderCard();if(v==='test')renderTest();if(v==='review')renderDeck();if(v==='weekend')renderExam();if(v==='mock')renderMock();if(v==='group'){lbSig=null;renderGroup()}if(v==='library')renderLibrary();if(v==='profile')renderProfile()}
+
+$('shotCard').innerHTML=CAM;$('bmkCard').innerHTML=BMK;
+$('card').addEventListener('click',flip);
+$('shotCard').addEventListener('click',ev=>{ev.stopPropagation();shotCard()});
+$('bmkCard').addEventListener('click',ev=>{ev.stopPropagation();const w=cardWords()[pos];if(!w)return;toggleSave({t:'card',w});renderCard()});
+$('say').addEventListener('click',ev=>{ev.stopPropagation();const w=cardWords()[pos];if(w)speak(W.get(w)[0])});
+$('card').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();flip()}});
+$('nagSave').addEventListener('click',()=>{const v=$('nagMail').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){$('nagOk').textContent='Check the address.';return}if(!mine)return;mine.mail=v;saveMine();$('nagOk').textContent='Thanks!';setTimeout(()=>$('mailNag').classList.add('hidden'),900)});
+$('prev').addEventListener('click',()=>step(-1));$('next').addEventListener('click',()=>step(1));
+
+function fbWord(){const ws=cardWords();return ws.length?ws[pos%ws.length]:''}
+$('fbOpen').addEventListener('click',()=>{$('fbTitle').textContent='Report a mistake · '+fbWord();$('fbTxt').value='';$('fbBox').classList.remove('hidden');$('fbTxt').focus()});
+$('fbCancel').addEventListener('click',()=>$('fbBox').classList.add('hidden'));
+$('fbSend').addEventListener('click',()=>{const t=$('fbTxt').value.trim();if(!t)return;if(!mine)mine={daily:{},weekend:{}};
+  mine.fb=(mine.fb||[]).concat([{w:fbWord(),d:sel,t:t.slice(0,500),at:Date.now()}]).slice(-50);saveMine();
+  $('fbBox').classList.add('hidden');$('cardNote').textContent='Thanks! Your note was sent.'});
+document.addEventListener('keydown',e=>{if(!$('cards').classList.contains('on')||/INPUT|SELECT|BUTTON|TEXTAREA/.test(e.target.tagName))return;if(e.key===' '){e.preventDefault();flip()}else if(e.key==='s'||e.key==='S'){const w=cardWords()[pos];if(w)speak(W.get(w)[0])}else if(e.key==='ArrowRight')step(1);else if(e.key==='ArrowLeft')step(-1)});
+$('daySel').addEventListener('change',e=>{sel=+e.target.value;pos=0;flipped=false;renderCard()});
+$('q').addEventListener('input',()=>{limit=80;renderWords()});
+$('more').addEventListener('click',()=>{limit+=150;renderWords()});
+window.addEventListener('hashchange',route);
+
+async function boot(){
+  applyAccent();$('auth').classList.add('on');
+  document.querySelectorAll('[data-asset]').forEach(i=>{i.src=asset(i.dataset.asset)});
+  try{const D=B.data||await (await fetch('data.json')).json();DAYS=D.days;ALL=D.words;POS=D.pos||{};TRS=D.trs||{};BL=D.bl||{};GQ=D.gq||{};ALL.forEach(e=>W.set(e[0],e));DAYS.forEach(d=>d.w.forEach(w=>wordDay.set(w,d.d)))}catch(e){$('dayDate').textContent='could not load data';return}
+  try{P=B.para||await (await fetch('para.json')).json()}catch(e){P={}}
+  PDFS=B.pdfs||[];
+  today=curDay();sel=Math.min(today,57);
+  $('dayNo').textContent='Day '+today;$('dayDate').textContent=fmt(DAYS[today-1].date);
+  setInterval(()=>{if(!authed)return;if(fillMissed()){const v=location.hash.slice(1);if(v==='test')renderTest();if(v==='group')renderGroup()}
+    if($('cards').classList.contains('on')&&!flipped)renderCard();
+    if(ls.get('ey2-dirty',false))push().catch(()=>{})},30000);
+  TOK=ls.get('ey2-tok',null);uid=ls.get('ey2-uid',null);
+  if(!TOK)return showAuth();
+  db=true;mine=ls.get('ey2-mine',null);
+  if(mine){mergeSeen();results[uid]=mine;fillMissed();enter()}
+  try{const r=await api('me',{tok:TOK});uid=r.uid;
+    if(ls.get('ey2-dirty',false)&&mine){mine.profile=r.doc.profile||mine.profile;mine.seen=Object.assign({},(r.doc||{}).seen,mine.seen);mergeSeen();push().catch(()=>{})}else{mine=r.doc||{daily:{},weekend:{}};if(mergeSeen())push().catch(()=>{});ls.set('ey2-mine',mine)}
+    results[uid]=mine;netOk(true);
+    if(!authed){fillMissed();enter()}else{fillDaySel();if(!quizOn)route()}
+    loadGroup(true).then(()=>{if(location.hash.slice(1)==='group')renderGroup()})}
+  catch(e){if(e&&e.err==='auth'){lostAuth();if(!authed)showAuth('Please sign in again.')}else{netOk(false);if(!authed)showAuth()}}
+}
+boot();
+}
+</script>
+</body>
+</html>
